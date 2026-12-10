@@ -114,6 +114,8 @@ th{background:#f3f6fb}
   .options{grid-template-columns:1fr}
 }
 </style>
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
 </head>
 <body>
 
@@ -225,8 +227,12 @@ th{background:#f3f6fb}
 <section id="s-names" class="screen">
   <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
   <h2>Wer spielt? 👋</h2>
-  <p class="center muted">Tippe auf deinen Namen.</p>
-  <div class="names" id="nameGrid"></div>
+  <p class="center muted">Schreibe deinen Vornamen.</p>
+  <div class="card center" style="max-width:520px;margin:10px auto">
+    <input id="nameInput" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Dein Vorname"
+      style="font:inherit;font-size:1.8rem;width:100%;padding:12px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="takeName()">Weiter ➡️</button></div>
+  </div>
 </section>
 
 <!-- THEMEN -->
@@ -339,7 +345,6 @@ const SENT = [
  [["Nolan","S"],["sucht","P"],["seinen Schal","A"]],
  [["die Kinder","S"],["singen","P"],["am Freitag","Z"],["in der Kirche","O"]]
 ];
-const NAMES = ["Noah","Mia","Emir","Elena","Nolan","Teo","Jennah","Noam","Yara","Inaya","Merjema","Matias","Aaliyah","Caroline","Mariama","Alessio","Fatoumata"];
 const MODES = {
   trennen:{ico:"✂️",t:"Satzglieder trennen",d:"Setze die Striche zwischen die Satzglieder."},
   subjekt:{ico:"💙",t:"Subjekt finden",d:"Wer oder was? Tippe auf das Subjekt."},
@@ -457,13 +462,14 @@ function initQ(){
 
 /* ---------- Name & Menü ---------- */
 const state = {name:"", mode:"", q:0, pts:0, list:[], cur:null};
+function takeName(){
+  const n=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(n.length<2){$('nameInput').style.borderColor='var(--P)';$('nameInput').focus();return;}
+  state.name=n.charAt(0).toUpperCase()+n.slice(1);$('nameInput').style.borderColor='';
+  $('menuName').textContent='👤 '+state.name;show('s-menu');
+}
 function buildNames(){
-  const g=$('nameGrid'); g.innerHTML='';
-  [...NAMES,"Gast"].forEach(n=>{
-    const b=document.createElement('button'); b.className='btn'; b.textContent=n;
-    b.onclick=()=>{ state.name=n; $('menuName').textContent='👤 '+n; show('s-menu'); };
-    g.appendChild(b);
-  });
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')takeName();});
   const m=$('modeGrid'); m.innerHTML='';
   Object.entries(MODES).forEach(([k,v])=>{
     const b=document.createElement('button'); b.className='tile';
@@ -677,6 +683,7 @@ function finish(){
     all.push({name:state.name, thema:MODES[state.mode].t, pts:p, von:ROUND, datum});
     localStorage.setItem(KEY, JSON.stringify(all));
   }catch(e){}
+  try{ sendeErgebnis({name:state.name, spiel:'Satzglieder-Profi', thema:MODES[state.mode].t, punkte:`${p} von ${ROUND}`, datum}); }catch(e){}
   show('s-end');
 }
 function openTeacher(){

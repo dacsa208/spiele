@@ -23,6 +23,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--z);outline-offs
 h1,h2{line-height:1.1;text-wrap:balance;margin:.2em 0 .4em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
 </head>
 <body>
 
@@ -327,6 +329,7 @@ document.addEventListener('keydown',e=>{if(!$('#s-play').classList.contains('on'
 $('#quit').onclick=()=>{cur=null;openMenu()};
 
 function endRound(){const r={score:cur.score,total:cur.qs.length,errors:cur.errors};st.res[cur.t.id]=r;save();
+  try{sendeErgebnis({name:st.name,spiel:'Nullen-Profi',thema:cur.t.name,punkte:r.score+' von '+r.total,geloest:r.errors.length+' Fehler'})}catch(e){}
   const pc=r.score/r.total,n=pc===1?3:pc>=.7?2:pc>=.4?1:0;
   $('#dTitle').textContent=cur.t.name;$('#dStars').textContent='★'.repeat(n)+'☆'.repeat(3-n);
   $('#dText').textContent=`${r.score} von ${r.total} richtig. `+(n===3?'Perfekt!':n===2?'Sehr gut!':n===1?'Weiter üben – du schaffst das!':'Schau dir die Einführung nochmal an.');

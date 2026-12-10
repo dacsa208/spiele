@@ -78,6 +78,8 @@
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   @media (max-width:520px){html,body{font-size:17px}.q{font-size:1.3rem}}
 </style>
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -90,7 +92,7 @@
       <h2>Wer spielt?</h2>
       <div class="grid names" id="nameGrid"></div>
       <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <input type="text" id="otherName" placeholder="anderer Name" style="font-size:1.1rem;max-width:260px">
+        <input type="text" id="otherName" placeholder="Dein Vorname" style="font-size:1.4rem;max-width:320px">
       </div>
       <p class="center" style="margin-top:18px"><button class="primary" id="btnGo">Los geht's! ▶</button></p>
     </div>
@@ -206,8 +208,7 @@
 <script>
 /* ======================= EINSTELLUNGEN ======================= */
 const LEHRER_CODE = "lehrer";        // Code für die Lehrkraft-Ansicht
-const KLASSE = ["Noah","Mia","Emir","Elena","Nolan","Teo","Jennah","Noam","Yara","Inaya",
-  "Merjema","Matias","Aaliyah","Caroline","Mariama","Alessio","Fatoumata"];
+const KLASSE = []; // Kinder tippen ihren Namen selbst ein
 /* Nur die regelmäßigen Verben aus der Verben-Liste (Nr. 1–10) */
 const VERBEN = ["arbeiten","fragen","hören","kaufen","lachen","lernen","machen","sagen","spielen","wohnen"];
 
@@ -477,6 +478,7 @@ function finish(){
   saveResult({name:spieler, game:game.name, score, max:game.n,
     date: now.toLocaleDateString("de-LU")+" "+now.toLocaleTimeString("de-LU",{hour:"2-digit",minute:"2-digit"}),
     wrongs});
+  try{ sendeErgebnis({name:spieler, spiel:"Präteritum-Profi", thema:game.name, punkte:score+" von "+game.n}); }catch(e){}
   const pct = score/game.n;
   const stars = pct>=0.9?3:pct>=0.6?2:pct>=0.3?1:0;
   $("resName").textContent = "👤 " + spieler;
