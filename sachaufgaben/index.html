@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sachaufgaben-Profi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2f6fdb;--red:#e03b3b;--green:#2e9e5b;--orange:#f08c1a;--purple:#8a4fd1;--yellow:#ffd84d;--ink:#2b2b3a;--soft:#6b6f80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Andika',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff7e6,#e8f6ee);min-height:100vh;-webkit-user-select:none;user-select:none}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:2.6rem;margin:.2em 0;text-align:center}
+h2{font-size:1.8rem;margin:.2em 0 .4em;text-align:center}
+p{font-size:1.25rem;line-height:1.5;margin:.4em 0}
+.center{text-align:center}.muted{color:var(--soft)}.spacer{flex:1}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(40,60,120,.10);margin:8px 0}
+.btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:16px;padding:13px 22px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.blue{background:var(--blue);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
+.btn.yellow{background:var(--yellow)}
+.btn.small{font-size:1rem;padding:8px 13px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.progress{flex:1;height:16px;background:#dfe6f3;border-radius:10px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green),#7fd18f);width:0;transition:width .4s}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:1.05rem}
+
+/* Aufgabentext */
+.story{font-size:1.45rem;line-height:1.75}
+.story .ttl{font-weight:700;font-size:1.25rem;color:var(--blue);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.story .emo{font-size:2rem}
+.sent{border-radius:8px;padding:2px 3px;transition:background .25s}
+.tapS .sent{cursor:pointer;background:#f1f4fa}
+.sent.q{background:#fff0a8 !important;box-shadow:0 0 0 3px #ffd84d}
+.sent.bad{background:#ffd9d9 !important}
+.num{font-weight:700;border-radius:8px;padding:0 5px;transition:background .2s}
+.tapN .num{cursor:pointer;background:#e7eefc;border:2px solid #b8c9ef}
+.num.sel{background:var(--orange) !important;color:#fff;border-color:var(--orange) !important}
+.num.miss{outline:3px dashed var(--orange)}
+
+/* Schritte */
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
+.steps span{font-size:.95rem;padding:5px 11px;border-radius:999px;background:#e8ecf4;color:var(--soft);font-weight:700}
+.steps span.on{background:var(--blue);color:#fff}
+.steps span.done{background:#cdeed9;color:#1f7a45}
+.task{font-size:1.4rem;text-align:center;font-weight:700;margin:4px 0 10px}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;max-width:700px;margin:6px auto}
+.options .btn{font-size:1.45rem;padding:16px}
+.options.long .btn{font-size:1.2rem;text-align:left}
+.btn.right{background:var(--green);color:#fff}
+.btn.bad{background:var(--red);color:#fff;animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+.done-line{font-size:1.25rem;text-align:center;color:#1f7a45;font-weight:700;margin:2px 0}
+.feedback{min-height:34px;text-align:center;font-size:1.3rem;font-weight:700;margin-top:6px}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.tip{background:#fff7d1;border-left:7px solid var(--yellow);border-radius:12px;padding:10px 14px;font-size:1.2rem;margin:8px auto;max-width:700px;display:none}
+.tip.show{display:block;animation:pop .3s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* Zahlenfeld */
+.calc{font-size:1.9rem;font-weight:700;text-align:center;margin:6px 0}
+.calc .box{display:inline-block;min-width:120px;border-bottom:4px solid var(--blue);padding:0 10px;color:var(--blue)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center;margin-top:8px}
+.pad .btn{font-size:1.6rem;padding:12px 0}
+
+/* Menüs */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:10px}
+.tile{background:#fff;border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:center;border:none;font:inherit;color:var(--ink)}
+.tile:active{transform:translateY(3px)}
+.tile .ico{font-size:2.4rem}.tile .t{font-size:1.35rem;font-weight:700;margin-top:4px}.tile .d{font-size:1rem;color:var(--soft);margin-top:4px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.names .btn{font-size:1.3rem}
+
+/* Einführung */
+.slide{display:none;animation:pop .35s}.slide.active{display:block}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:12px;height:12px;border-radius:50%;background:#cfd8ea}.dots span.on{background:var(--red)}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.four div{border-radius:18px;padding:14px;color:#fff;font-size:1.15rem}
+.four b{display:block;font-size:1.35rem;margin-bottom:4px}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px}
+.sig div{border-radius:18px;padding:12px 14px;background:#f4f7fc;font-size:1.15rem;border-top:8px solid}
+.sig .op{font-size:2.2rem;font-weight:700;line-height:1}
+.merke{border-left:8px solid var(--red);background:#fff4f4;border-radius:14px;padding:12px 16px;font-size:1.2rem;margin:10px 0}
+.big{font-size:4.6rem;text-align:center;line-height:1}
+.stars{font-size:3.2rem;text-align:center;letter-spacing:6px}
+.overlay{position:fixed;inset:0;background:rgba(20,30,60,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.overlay .card{max-width:760px;width:100%;max-height:92vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:1.05rem}th,td{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}th{background:#f3f6fb}
+@media (max-width:600px){h1{font-size:2rem}.story{font-size:1.2rem}.pad{grid-template-columns:repeat(3,64px)}}
+</style>
+<script src="../einstellungen.js"></script>
+</head>
+<body>
+
+<!-- START -->
+<section id="s-start" class="screen active">
+  <div class="spacer"></div>
+  <div class="big">🕵️‍♀️🧮</div>
+  <h1>Sachaufgaben-Profi</h1>
+  <p class="center muted">Löse Sachaufgaben wie ein Detektiv – Schritt für Schritt!</p>
+  <div class="row" style="margin-top:22px">
+    <button class="btn blue" onclick="startIntro()">📖 Einführung</button>
+    <button class="btn red" onclick="show('s-names')">🎮 Spielen</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="row"><button class="btn small" onclick="openTeacher()">👩‍🏫 Ergebnisse auf diesem Gerät</button></div>
+</section>
+
+<!-- EINFÜHRUNG -->
+<section id="s-intro" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><div class="dots" id="dots"></div><div class="spacer"></div></div>
+
+  <div class="slide card" data-s="0">
+    <h2>🕵️‍♀️ Sachaufgaben? Kein Problem!</h2>
+    <p>Eine Sachaufgabe ist eine kleine Geschichte mit Zahlen und einer <b>Frage</b>. Wir lösen sie wie Detektive in <b>4 Schritten</b>:</p>
+    <div class="four">
+      <div style="background:var(--blue)"><b>1. ❓ Frage finden</b>Was will ich wissen?</div>
+      <div style="background:var(--orange)"><b>2. 🔢 Zahlen finden</b>Welche Zahlen brauche ich?</div>
+      <div style="background:var(--purple)"><b>3. ➗ Rechnen</b>Welche Rechnung passt? Rechne aus.</div>
+      <div style="background:var(--green)"><b>4. 💬 Antwortsatz</b>Schreibe die Antwort mit Einheit.</div>
+    </div>
+  </div>
+
+  <div class="slide card" data-s="1">
+    <h2>👀 Ein Beispiel</h2>
+    <div class="story" id="demoStory"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" style="border-bottom:5px solid var(--blue)" onclick="demo(1)">1. ❓ Frage</button>
+      <button class="btn" style="border-bottom:5px solid var(--orange)" onclick="demo(2)">2. 🔢 Zahlen</button>
+      <button class="btn" style="border-bottom:5px solid var(--purple)" onclick="demo(3)">3. ➗ Rechnen</button>
+      <button class="btn" style="border-bottom:5px solid var(--green)" onclick="demo(4)">4. 💬 Antwort</button>
+    </div>
+    <p class="center feedback" id="demoInfo" style="color:var(--ink)">Tippe auf die Schritte!</p>
+  </div>
+
+  <div class="slide card" data-s="2">
+    <h2>🔑 Signalwörter helfen dir</h2>
+    <p class="center">Manche Wörter verraten dir, welche Rechnung passt:</p>
+    <div class="sig" id="sigBox"></div>
+    <div class="merke">Aber Achtung: Stell dir die Geschichte immer <b>wie einen Film</b> vor. Was passiert wirklich?</div>
+  </div>
+
+  <div class="slide card" data-s="3">
+    <h2>🧩 Aufgaben mit 2 Schritten</h2>
+    <div class="story" id="demo2Story"></div>
+    <div class="row" style="margin-top:10px"><button class="btn blue" onclick="demo2()">Nächster Schritt ➡️</button></div>
+    <div id="demo2Out" style="margin-top:8px"></div>
+  </div>
+
+  <div class="slide card" data-s="4">
+    <h2>🆘 Hilfen im Spiel</h2>
+    <div class="four">
+      <div style="background:var(--blue)"><b>🔊 Vorlesen</b>Das iPad liest dir die Aufgabe vor.</div>
+      <div style="background:#c99700"><b>💡 Tipp</b>Du bekommst einen Hinweis. Das kostet keine Punkte!</div>
+      <div style="background:var(--purple)"><b>🔑 Signalwörter</b>Schau nach, welche Rechnung passt.</div>
+      <div style="background:var(--green)"><b>🔁 Noch ein Versuch</b>Bei einem Fehler darfst du es nochmal probieren.</div>
+    </div>
+    <div class="merke">Lies die Aufgabe <b>langsam</b> und am besten <b>zweimal</b>. Du schaffst das! 💪</div>
+    <div class="row"><button class="btn red" onclick="show('s-names')">🎮 Los geht's!</button></div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="prevBtn" onclick="slide(-1)">⬅️ Zurück</button>
+    <button class="btn blue" id="nextBtn" onclick="slide(1)">Weiter ➡️</button>
+  </div>
+</section>
+
+<!-- NAMEN -->
+<section id="s-names" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
+  <h2>Wer spielt? 👋</h2>
+  <p class="center muted">Schreibe deinen Vornamen.</p>
+  <div class="card center" style="max-width:520px;margin:10px auto">
+    <input id="nameInput" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Dein Vorname"
+      style="font:inherit;font-size:1.8rem;width:100%;padding:12px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="takeName()">Weiter ➡️</button></div>
+  </div>
+</section>
+
+<!-- STUFEN -->
+<section id="s-menu" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-names')">⬅️</button><div class="spacer"></div><span class="pill" id="menuName"></span></div>
+  <h2>Wähle deine Stufe</h2>
+  <div class="grid" id="lvlGrid"></div>
+</section>
+
+<!-- SPIEL -->
+<section id="s-game" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="abortGame()">✖</button>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="pill" id="score">⭐ 0</span>
+  </div>
+  <div class="card story" id="story"></div>
+  <div class="row" style="margin-top:-2px">
+    <button class="btn small" onclick="readAloud()">🔊 Vorlesen</button>
+    <button class="btn small yellow" onclick="showTip()">💡 Tipp</button>
+    <button class="btn small" onclick="openSig()">🔑 Signalwörter</button>
+  </div>
+  <div class="card" style="flex:1">
+    <div class="steps" id="steps"></div>
+    <div id="doneLines"></div>
+    <div class="task" id="task"></div>
+    <div id="stage"></div>
+    <div class="tip" id="tip"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="row" id="actions"></div>
+  </div>
+</section>
+
+<!-- ENDE -->
+<section id="s-end" class="screen">
+  <div class="spacer"></div>
+  <div class="card center">
+    <div class="big" id="endIco">🏆</div>
+    <h2 id="endName"></h2>
+    <div class="stars" id="endStars"></div>
+    <p style="font-size:1.9rem;font-weight:700;margin:0" id="endPts"></p>
+    <p style="font-size:1.3rem" id="endSolved"></p>
+    <p class="muted" id="endInfo"></p>
+    <p id="endSent" style="font-size:1.15rem;font-weight:700"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" onclick="startGame(state.lvl)">🔁 Nochmal</button>
+      <button class="btn blue" onclick="show('s-menu')">📚 Andere Stufe</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- LEHRERIN (nur dieses Gerät) -->
+<section id="s-teacher" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><button class="btn small" onclick="clearResults()">🗑 Alle löschen</button></div>
+  <h2>👩‍🏫 Ergebnisse auf diesem Gerät</h2>
+  <p class="center muted">Alle Ergebnisse von allen iPads stehen in deiner Google-Tabelle.</p>
+  <div class="card" id="resTable"></div>
+</section>
+
+<!-- Signalwörter-Fenster -->
+<div class="overlay" id="sigOverlay" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="card"><h2>🔑 Signalwörter</h2><div class="sig" id="sigBox2"></div>
+  <div class="row" style="margin-top:12px"><button class="btn blue" onclick="$('sigOverlay').classList.remove('show')">Schließen</button></div></div>
+</div>
+
+<script>
+/* ================= Daten ================= */
+const SIG=[
+ {op:"+",c:"var(--green)",t:"Plus",w:"zusammen, insgesamt, dazu, mehr, kommen hinzu"},
+ {op:"−",c:"var(--red)",t:"Minus",w:"weniger, übrig, bleibt, aussteigen, verkauft, zurück, noch"},
+ {op:"·",c:"var(--blue)",t:"Mal",w:"jeder, jede, je, pro, … Mal, in jeder Kiste"},
+ {op:":",c:"var(--purple)",t:"Geteilt",w:"verteilen, gerecht, gleichmäßig, aufteilen, jeweils in"}
+];
+// s = Rechenschritte: r = richtige Rechnung, o = Auswahl, e = Ergebnis, t = Tipp
+// n = Zahlen aus dem Text, die man braucht
+const TASKS={
+1:[
+ {e:"🏊",ti:"Im Schwimmbad",tx:"Die Klasse fährt ins Schwimmbad. Es fahren 18 Kinder mit. Der Eintritt kostet für jedes Kind 6 €. Wie viel Euro kostet der Eintritt für alle Kinder zusammen?",n:[18,6],
+  s:[{r:"18 · 6",o:["18 + 6","18 · 6","18 − 6"],e:108,t:"„für jedes Kind 6 €“: 18-mal 6 € → Malrechnen."}],
+  a:["Der Eintritt kostet 108 €.","Es fahren 108 Kinder mit.","Der Eintritt kostet 24 €."]},
+ {e:"🥐",ti:"In der Bäckerei",tx:"Ein Bäcker hat 96 Brötchen gebacken. Er legt immer 6 Brötchen in eine Tüte. Wie viele Tüten kann er füllen?",n:[96,6],
+  s:[{r:"96 : 6",o:["96 · 6","96 : 6","96 − 6"],e:16,t:"Die Brötchen werden in Tüten aufgeteilt → Geteiltrechnen."}],
+  a:["Er kann 16 Tüten füllen.","Er hat 16 Brötchen.","Er kann 90 Tüten füllen."]},
+ {e:"🎠",ti:"Auf der Schueberfouer",tx:"Ein Karussell hat 24 Plätze. Es fährt 8 Mal und ist jedes Mal voll. Wie viele Kinder fahren insgesamt mit?",n:[24,8],
+  s:[{r:"24 · 8",o:["24 + 8","24 : 8","24 · 8"],e:192,t:"„8 Mal“ und jedes Mal 24 Kinder → Malrechnen."}],
+  a:["Insgesamt fahren 192 Kinder mit.","Das Karussell hat 192 Plätze.","Insgesamt fahren 32 Kinder mit."]},
+ {e:"📚",ti:"In der Bibliothek",tx:"Die Schulbibliothek hat 365 Bücher. Heute kommen 48 neue Bücher dazu. Wie viele Bücher hat die Bibliothek jetzt?",n:[365,48],
+  s:[{r:"365 + 48",o:["365 + 48","365 − 48","365 · 48"],e:413,t:"„kommen dazu“ → es werden mehr → Plusrechnen."}],
+  a:["Die Bibliothek hat jetzt 413 Bücher.","Die Bibliothek hat jetzt 317 Bücher.","Es kommen 413 neue Bücher dazu."]},
+ {e:"🚌",ti:"Im Bus",tx:"Im Bus sitzen 52 Personen. An der Haltestelle steigen 17 Personen aus. Wie viele Personen sitzen jetzt noch im Bus?",n:[52,17],
+  s:[{r:"52 − 17",o:["52 + 17","52 − 17","52 : 17"],e:35,t:"„steigen aus“ → es werden weniger → Minusrechnen."}],
+  a:["Jetzt sitzen noch 35 Personen im Bus.","Jetzt sitzen noch 69 Personen im Bus.","Es steigen 35 Personen aus."]},
+ {e:"🧁",ti:"Muffins backen",tx:"Mia backt 4 Bleche Muffins. Auf jedem Blech sind 12 Muffins. Wie viele Muffins backt Mia insgesamt?",n:[4,12],
+  s:[{r:"4 · 12",o:["4 + 12","12 − 4","4 · 12"],e:48,t:"„auf jedem Blech“ 12 Muffins, und das 4-mal → Malrechnen."}],
+  a:["Mia backt insgesamt 48 Muffins.","Mia backt 48 Bleche.","Mia backt insgesamt 16 Muffins."]},
+ {e:"⭐",ti:"Sticker verteilen",tx:"Noah hat 72 Sticker. Er verteilt sie gerecht an 8 Freunde. Wie viele Sticker bekommt jeder Freund?",n:[72,8],
+  s:[{r:"72 : 8",o:["72 : 8","72 − 8","72 · 8"],e:9,t:"„verteilt gerecht“ → Geteiltrechnen. Denk an das Einmaleins: ? · 8 = 72"}],
+  a:["Jeder Freund bekommt 9 Sticker.","Noah hat 9 Freunde.","Jeder Freund bekommt 64 Sticker."]},
+ {e:"🚲",ti:"Fahrradtour",tx:"Emir fährt am Montag 23 km mit dem Fahrrad. Am Dienstag fährt er 19 km. Wie viele Kilometer fährt er zusammen?",n:[23,19],
+  s:[{r:"23 + 19",o:["23 − 19","23 + 19","23 · 19"],e:42,t:"„zusammen“ → Plusrechnen."}],
+  a:["Er fährt zusammen 42 km.","Er fährt zusammen 4 km.","Er fährt 42 Tage."]}
+],
+2:[
+ {e:"🛒",ti:"Einkaufen",tx:"Für das Klassenfest kauft die Lehrerin 7 Packungen Servietten. Eine Packung kostet 8 €. Sie bezahlt mit 100 €. Wie viel Geld bekommt sie zurück?",n:[7,8,100],
+  s:[{r:"7 · 8",o:["7 + 8","7 · 8","100 − 8"],e:56,t:"Zuerst: Wie viel kosten alle 7 Packungen zusammen? 7-mal 8 €."},
+     {r:"100 − 56",o:["100 + 56","100 − 56","56 : 7"],e:44,t:"Sie gibt 100 € und muss 56 € bezahlen. Das Rückgeld ist der Rest → Minus."}],
+  a:["Sie bekommt 44 € zurück.","Die Servietten kosten 44 €.","Sie bekommt 56 € zurück."]},
+ {e:"🎬",ti:"Im Kino",tx:"Vier Kinder gehen ins Kino. Eine Karte kostet 9 €. Die Kinder bezahlen zusammen mit 50 €. Wie viel Geld bekommen sie zurück?",n:[9,50],words:{"Vier":4},
+  s:[{r:"4 · 9",o:["4 + 9","4 · 9","50 : 9"],e:36,t:"Zuerst: Was kosten die Karten für alle 4 Kinder? 4-mal 9 €."},
+     {r:"50 − 36",o:["50 + 36","50 − 36","36 − 9"],e:14,t:"Sie geben 50 € und bezahlen 36 € → Minus."}],
+  a:["Sie bekommen 14 € zurück.","Eine Karte kostet 14 €.","Sie bekommen 36 € zurück."]},
+ {e:"🍎",ti:"Äpfel verkaufen",tx:"Ein Bauer hat 3 Kisten. In jeder Kiste sind 25 Äpfel. Er verkauft 40 Äpfel. Wie viele Äpfel hat er noch?",n:[3,25,40],
+  s:[{r:"3 · 25",o:["3 + 25","3 · 25","40 − 25"],e:75,t:"Zuerst: Wie viele Äpfel sind in allen 3 Kisten? 3-mal 25."},
+     {r:"75 − 40",o:["75 + 40","75 − 40","75 : 3"],e:35,t:"Er verkauft 40 Äpfel → es werden weniger → Minus."}],
+  a:["Er hat noch 35 Äpfel.","Er hat noch 35 Kisten.","Er hat noch 75 Äpfel."]},
+ {e:"🌭",ti:"Das Klassenfest",tx:"In der Klasse sind 17 Kinder. Jedes Kind bekommt 2 Würstchen. Die Lehrerin hat schon 20 Würstchen. Wie viele Würstchen muss sie noch kaufen?",n:[17,2,20],
+  s:[{r:"17 · 2",o:["17 + 2","17 · 2","20 − 17"],e:34,t:"Zuerst: Wie viele Würstchen braucht man für alle Kinder? 17-mal 2."},
+     {r:"34 − 20",o:["34 + 20","34 − 20","34 : 2"],e:14,t:"Sie braucht 34 und hat schon 20. Was fehlt noch? → Minus."}],
+  a:["Sie muss noch 14 Würstchen kaufen.","Sie braucht 54 Würstchen.","Sie muss noch 34 Würstchen kaufen."]},
+ {e:"🐷",ti:"Taschengeld",tx:"Teo bekommt jede Woche 5 € Taschengeld. Er spart 6 Wochen lang. Dann kauft er ein Buch für 12 €. Wie viel Geld hat er noch?",n:[5,6,12],
+  s:[{r:"6 · 5",o:["6 + 5","6 · 5","12 − 5"],e:30,t:"Zuerst: Wie viel Geld spart er in 6 Wochen? 6-mal 5 €."},
+     {r:"30 − 12",o:["30 + 12","30 − 12","30 : 6"],e:18,t:"Er gibt 12 € für das Buch aus → Minus."}],
+  a:["Er hat noch 18 €.","Das Buch kostet 18 €.","Er hat noch 30 €."]},
+ {e:"🚆",ti:"Im Zug",tx:"Ein Zug hat 6 Wagen. In jedem Wagen sitzen 40 Personen. In Luxemburg steigen 85 Personen aus. Wie viele Personen sitzen jetzt noch im Zug?",n:[6,40,85],
+  s:[{r:"6 · 40",o:["6 + 40","6 · 40","85 − 40"],e:240,t:"Zuerst: Wie viele Personen sitzen im ganzen Zug? 6-mal 40."},
+     {r:"240 − 85",o:["240 + 85","240 − 85","240 : 6"],e:155,t:"„steigen aus“ → weniger → Minus."}],
+  a:["Jetzt sitzen noch 155 Personen im Zug.","Es steigen 155 Personen aus.","Jetzt sitzen noch 240 Personen im Zug."]},
+ {e:"📖",ti:"Ein dickes Buch",tx:"Yaras Buch hat 100 Seiten. Sie liest jeden Tag 12 Seiten. Wie viele Seiten muss sie nach 5 Tagen noch lesen?",n:[100,12,5],
+  s:[{r:"5 · 12",o:["5 + 12","5 · 12","100 : 5"],e:60,t:"Zuerst: Wie viele Seiten liest sie in 5 Tagen? 5-mal 12."},
+     {r:"100 − 60",o:["100 + 60","100 − 60","60 : 5"],e:40,t:"Das Buch hat 100 Seiten, 60 hat sie gelesen. Was bleibt? → Minus."}],
+  a:["Sie muss noch 40 Seiten lesen.","Sie hat schon 40 Seiten gelesen.","Sie muss noch 60 Seiten lesen."]},
+ {e:"🎈",ti:"Luftballons",tx:"Inaya kauft für ihre Party 3 Packungen Luftballons. In jeder Packung sind 15 Ballons. Leider platzen 7 Ballons. Wie viele Ballons hat sie noch?",n:[3,15,7],
+  s:[{r:"3 · 15",o:["3 + 15","3 · 15","15 − 7"],e:45,t:"Zuerst: Wie viele Ballons sind in allen 3 Packungen? 3-mal 15."},
+     {r:"45 − 7",o:["45 + 7","45 − 7","45 : 3"],e:38,t:"7 Ballons platzen → weniger → Minus."}],
+  a:["Sie hat noch 38 Ballons.","Es platzen 38 Ballons.","Sie hat noch 45 Ballons."]}
+],
+3:[
+ {e:"🍕",ti:"Pizza-Party",tx:"Die Klasse bestellt 5 Pizzen. Jede Pizza hat 8 Stücke. Jedes der 17 Kinder isst 2 Stücke. Wie viele Stücke bleiben übrig?",n:[5,8,17,2],
+  s:[{r:"5 · 8",o:["5 + 8","5 · 8","17 · 8"],e:40,t:"Zuerst: Wie viele Stücke gibt es insgesamt? 5 Pizzen mit je 8 Stücken."},
+     {r:"17 · 2",o:["17 + 2","17 · 2","40 − 17"],e:34,t:"Dann: Wie viele Stücke essen die Kinder? 17 Kinder essen je 2 Stücke."},
+     {r:"40 − 34",o:["40 + 34","40 − 34","40 : 2"],e:6,t:"Es gibt 40 Stücke, 34 werden gegessen. Was bleibt übrig? → Minus."}],
+  a:["Es bleiben 6 Stücke übrig.","Es bleiben 6 Pizzen übrig.","Die Kinder essen 6 Stücke."]},
+ {e:"🦁",ti:"Ausflug in den Zoo",tx:"17 Kinder und 2 Lehrerinnen fahren in den Zoo. Der Bus kostet 95 €. Der Eintritt kostet für jedes Kind 4 €. Die Lehrerinnen bezahlen keinen Eintritt. Wie viel kostet der Ausflug insgesamt?",n:[17,95,4],
+  s:[{r:"17 · 4",o:["17 + 4","17 · 4","19 · 4"],e:68,t:"Zuerst: Was kostet der Eintritt für die 17 Kinder? Die Lehrerinnen zählen nicht mit!"},
+     {r:"68 + 95",o:["95 − 68","68 + 95","68 · 2"],e:163,t:"Eintritt und Bus kosten zusammen … → Plus."}],
+  a:["Der Ausflug kostet insgesamt 163 €.","Der Bus kostet 163 €.","Der Ausflug kostet insgesamt 68 €."],extra:"Achtung: Die Zahl 2 brauchst du hier nicht!"},
+ {e:"🎡",ti:"Auf der Schueberfouer",tx:"Matias geht mit 20 € auf die Schueberfouer. Er fährt 3 Mal Autoscooter. Eine Fahrt kostet 4 €. Danach kauft er Gromperekichelcher für 5 €. Wie viel Geld hat er noch?",n:[20,3,4,5],
+  s:[{r:"3 · 4",o:["3 + 4","3 · 4","20 − 4"],e:12,t:"Zuerst: Was kosten die 3 Fahrten? 3-mal 4 €."},
+     {r:"20 − 12",o:["20 + 12","20 − 12","12 − 5"],e:8,t:"Er hatte 20 € und gibt 12 € aus → Minus."},
+     {r:"8 − 5",o:["8 + 5","8 − 5","20 − 5"],e:3,t:"Von den 8 € bezahlt er noch 5 € → Minus."}],
+  a:["Er hat noch 3 €.","Er hat noch 8 €.","Die Gromperekichelcher kosten 3 €."]},
+ {e:"📕",ti:"Lesen mit Caroline",tx:"Caroline ist 10 Jahre alt. Ihr Buch hat 120 Seiten. Sie liest jeden Tag 15 Seiten. Wie viele Seiten muss sie nach 6 Tagen noch lesen?",n:[120,15,6],
+  s:[{r:"6 · 15",o:["6 + 15","6 · 15","10 · 15"],e:90,t:"Zuerst: Wie viele Seiten liest sie in 6 Tagen? Ihr Alter brauchst du nicht!"},
+     {r:"120 − 90",o:["120 + 90","120 − 90","90 : 6"],e:30,t:"120 Seiten hat das Buch, 90 sind gelesen → Minus."}],
+  a:["Sie muss noch 30 Seiten lesen.","Caroline ist 30 Jahre alt.","Sie muss noch 90 Seiten lesen."],extra:"Achtung: Das Alter (10 Jahre) brauchst du hier nicht!"},
+ {e:"🏃",ti:"Der Sporttag",tx:"Beim Sporttag gibt es 4 Gruppen. In jeder Gruppe sind 9 Kinder. Jedes Kind bekommt 2 Flaschen Wasser. In eine Kiste passen 12 Flaschen. Wie viele Kisten braucht man?",n:[4,9,2,12],
+  s:[{r:"4 · 9",o:["4 + 9","4 · 9","9 · 2"],e:36,t:"Zuerst: Wie viele Kinder sind es insgesamt? 4 Gruppen mit je 9 Kindern."},
+     {r:"36 · 2",o:["36 + 2","36 · 2","36 : 2"],e:72,t:"Jedes Kind bekommt 2 Flaschen → 36-mal 2."},
+     {r:"72 : 12",o:["72 − 12","72 · 12","72 : 12"],e:6,t:"72 Flaschen werden in Kisten mit je 12 aufgeteilt → Geteilt. ? · 12 = 72"}],
+  a:["Man braucht 6 Kisten.","Man braucht 6 Flaschen.","Man braucht 72 Kisten."]},
+ {e:"🎄",ti:"Der Weihnachtsmarkt",tx:"Die Klasse verkauft auf dem Weihnachtsmarkt 48 Tüten Plätzchen. Eine Tüte kostet 3 €. Es kommen 120 Besucher. Die Zutaten haben 65 € gekostet. Wie viel Geld bleibt der Klasse übrig?",n:[48,3,65],
+  s:[{r:"48 · 3",o:["48 + 3","48 · 3","120 · 3"],e:144,t:"Zuerst: Wie viel Geld bekommt die Klasse für 48 Tüten? Die Besucher brauchst du nicht!"},
+     {r:"144 − 65",o:["144 + 65","144 − 65","144 : 3"],e:79,t:"Die Zutaten (65 €) müssen bezahlt werden → Minus."}],
+  a:["Der Klasse bleiben 79 € übrig.","Es kommen 79 Besucher.","Der Klasse bleiben 144 € übrig."],extra:"Achtung: Die Besucher (120) brauchst du hier nicht!"},
+ {e:"🖍️",ti:"Neue Stifte",tx:"Die Lehrerin kauft 6 Packungen Buntstifte. In jeder Packung sind 12 Stifte. Sie verteilt die Stifte gerecht an 8 Tische. Wie viele Stifte liegen auf jedem Tisch?",n:[6,12,8],
+  s:[{r:"6 · 12",o:["6 + 12","6 · 12","12 : 8"],e:72,t:"Zuerst: Wie viele Stifte sind es insgesamt? 6-mal 12."},
+     {r:"72 : 8",o:["72 − 8","72 · 8","72 : 8"],e:9,t:"„gerecht an 8 Tische verteilen“ → Geteilt. ? · 8 = 72"}],
+  a:["Auf jedem Tisch liegen 9 Stifte.","Es gibt 9 Tische.","Auf jedem Tisch liegen 72 Stifte."]},
+ {e:"🚗",ti:"Fahrt nach Trier",tx:"Familie Weber fährt mit dem Auto nach Trier und wieder zurück. Bis Trier sind es 48 km. Unterwegs machen sie 1 Pause. Wie viele Kilometer fahren sie insgesamt?",n:[48],
+  s:[{r:"48 + 48",o:["48 + 48","48 − 1","48 + 1"],e:96,t:"Hin und zurück: Sie fahren die 48 km zweimal! Die Pause brauchst du nicht."}],
+  a:["Sie fahren insgesamt 96 km.","Sie fahren insgesamt 49 km.","Sie machen 96 Pausen."],extra:"Achtung: Die Pause (1) brauchst du hier nicht!"}
+]};
+const LEVELS={
+ 1:{ico:"⭐",t:"Leicht",d:"1 Rechenschritt"},
+ 2:{ico:"⭐⭐",t:"Mittel",d:"2 Rechenschritte"},
+ 3:{ico:"⭐⭐⭐",t:"Profi",d:"2–3 Schritte und Zahlen, die man nicht braucht"},
+ mix:{ico:"🎲",t:"Bunte Mischung",d:"Von allem etwas"}
+};
+const ROUND=5, KEY="sachaufgaben-profi-ergebnisse";
+
+/* ================= Hilfen ================= */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);stopSpeak();}
+function sigHTML(){return SIG.map(s=>`<div style="border-color:${s.c}"><span class="op" style="color:${s.c}">${s.op}</span> <b>${s.t}</b><br>${s.w}</div>`).join('');}
+function openSig(){$('sigOverlay').classList.add('show');}
+function sentences(tx){return tx.match(/[^.?!]+[.?!]/g).map(s=>s.trim());}
+function renderStory(el,t,opt={}){
+  const parts=sentences(t.tx).map((s,i)=>{
+    const h=s.replace(/\d+/g,m=>`<span class="num" data-v="${m}">${m}</span>`);
+    return `<span class="sent" data-i="${i}" data-q="${s.endsWith('?')?1:0}">${h}</span>`;
+  }).join(' ');
+  el.innerHTML=`<div class="ttl"><span class="emo">${t.e}</span>${t.ti}</div><div class="txt">${parts}</div>`;
+}
+/* Vorlesen */
+function speak(text){try{stopSpeak();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel();}catch(e){}}
+function readAloud(){const t=state.cur&&state.cur.t;if(t)speak(t.ti+'. '+t.tx.replace(/·/g,' mal ').replace(/€/g,' Euro'));}
+
+/* ================= Einführung ================= */
+let cur=0;const SLIDES=5;
+const DEMO=TASKS[1][0];
+const DEMO2={e:"🛒",ti:"Einkaufen",tx:"Die Lehrerin kauft 7 Packungen Servietten. Eine Packung kostet 8 €. Sie bezahlt mit 100 €. Wie viel Geld bekommt sie zurück?"};
+function startIntro(){cur=0;renderSlide();show('s-intro');}
+function slide(d){cur=Math.max(0,Math.min(SLIDES-1,cur+d));renderSlide();}
+function renderSlide(){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('active',+s.dataset.s===cur));
+  $('dots').innerHTML=Array.from({length:SLIDES},(_,i)=>`<span class="${i===cur?'on':''}"></span>`).join('');
+  $('prevBtn').style.visibility=cur===0?'hidden':'visible';
+  $('nextBtn').style.visibility=cur===SLIDES-1?'hidden':'visible';
+  if(cur===1){renderStory($('demoStory'),DEMO);$('demoInfo').textContent='Tippe auf die Schritte!';}
+  if(cur===2)$('sigBox').innerHTML=sigHTML();
+  if(cur===3){renderStory($('demo2Story'),DEMO2);d2=0;$('demo2Out').innerHTML='';}
+}
+function demo(n){
+  const st=$('demoStory');
+  if(n===1){st.querySelectorAll('.sent').forEach(s=>s.classList.toggle('q',s.dataset.q==='1'));$('demoInfo').innerHTML='❓ Die Frage endet mit einem <b>Fragezeichen</b>.';}
+  if(n===2){st.querySelectorAll('.num').forEach(x=>x.classList.add('sel'));$('demoInfo').innerHTML='🔢 Wichtig sind: <b>18 Kinder</b> und <b>6 €</b> für jedes Kind.';}
+  if(n===3){$('demoInfo').innerHTML='➗ „für <b>jedes</b> Kind“ → Mal: <b>18 · 6 = 108</b>';}
+  if(n===4){$('demoInfo').innerHTML='💬 Antwort: <b>Der Eintritt kostet 108 €.</b>';}
+}
+let d2=0;
+function demo2(){
+  const out=$('demo2Out'),st=$('demo2Story');
+  const L=[
+    ()=>{st.querySelectorAll('.sent').forEach(s=>s.classList.toggle('q',s.dataset.q==='1'));return'❓ Frage: Wie viel Geld bekommt sie <b>zurück</b>?';},
+    ()=>{st.querySelectorAll('.num').forEach(x=>x.classList.add('sel'));return'🔢 Zahlen: 7 Packungen, 8 € pro Packung, 100 €';},
+    ()=>'1️⃣ Erst: Was kosten alle Packungen? <b>7 · 8 = 56</b> (€)',
+    ()=>'2️⃣ Dann: Rückgeld von 100 € → <b>100 − 56 = 44</b> (€)',
+    ()=>'💬 Antwort: <b>Sie bekommt 44 € zurück.</b>'
+  ];
+  if(d2<L.length){out.innerHTML+=`<p class="center" style="animation:pop .3s">${L[d2]()}</p>`;d2++;}
+  else{d2=0;out.innerHTML='';renderStory(st,DEMO2);}
+}
+
+/* ================= Name & Stufe ================= */
+const state={name:"",lvl:1,list:[],i:0,pts:0,max:0,solved:0,cur:null,sent:false};
+function buildMenus(){
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')takeName();});
+  $('lvlGrid').innerHTML='';
+  Object.entries(LEVELS).forEach(([k,v])=>{const b=document.createElement('button');b.className='tile';
+    b.innerHTML=`<div class="ico">${v.ico}</div><div class="t">${v.t}</div><div class="d">${v.d}</div>`;
+    b.onclick=()=>startGame(k);$('lvlGrid').appendChild(b);});
+  $('sigBox2').innerHTML=sigHTML();
+}
+
+function takeName(){
+  const n=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(n.length<2){$('nameInput').style.borderColor='var(--red)';$('nameInput').focus();return;}
+  state.name=n.charAt(0).toUpperCase()+n.slice(1);$('nameInput').style.borderColor='';
+  $('menuName').textContent='👤 '+state.name;show('s-menu');
+}
+/* ================= Spiel ================= */
+function startGame(lvl){
+  state.lvl=lvl;state.i=0;state.pts=0;state.max=0;state.solved=0;state.sent=false;
+  if(lvl==='mix') state.list=[...shuffle(TASKS[1]).slice(0,2),...shuffle(TASKS[2]).slice(0,2),...shuffle(TASKS[3]).slice(0,1)];
+  else state.list=shuffle(TASKS[lvl]).slice(0,ROUND);
+  state.list.forEach(t=>state.max+=3+t.s.length*2);
+  $('score').textContent='⭐ 0';
+  show('s-game');nextTask();
+}
+function nextTask(){
+  if(state.i>=state.list.length)return finish();
+  const t=state.list[state.i];
+  state.cur={t,phase:'frage',step:0,tries:0,taskPts:0,results:[],tipOn:false};
+  $('prog').style.width=(state.i/state.list.length*100)+'%';
+  renderStory($('story'),t);
+  $('doneLines').innerHTML='';
+  runPhase();
+}
+const PH=[['frage','1. ❓ Frage'],['zahlen','2. 🔢 Zahlen'],['rechnen','3. ➗ Rechnen'],['antwort','4. 💬 Antwort']];
+function renderSteps(){
+  const order=PH.map(p=>p[0]);const ci=order.indexOf(state.cur.phase==='ergebnis'?'rechnen':state.cur.phase);
+  $('steps').innerHTML=PH.map((p,i)=>`<span class="${i<ci?'done':i===ci?'on':''}">${p[1]}</span>`).join('');
+}
+function clearUI(){$('stage').innerHTML='';$('fb').textContent='';$('fb').className='feedback';$('actions').innerHTML='';
+  $('tip').classList.remove('show');$('tip').innerHTML='';state.cur.tries=0;
+  $('story').querySelector('.txt').classList.remove('tapS','tapN');}
+function addBtn(label,cls,fn){const b=document.createElement('button');b.className='btn '+cls;b.innerHTML=label;b.onclick=fn;$('actions').appendChild(b);return b;}
+function point(){state.pts++;state.cur.taskPts++;$('score').textContent='⭐ '+state.pts;}
+function feedback(ok,msg){$('fb').className='feedback '+(ok?'ok':'no');$('fb').innerHTML=msg;}
+function praise(){return pick(["Super! 🎉","Richtig! ⭐","Toll gemacht! 👏","Prima! 🌟","Genau! 💪"]);}
+
+function tipText(){
+  const c=state.cur,t=c.t;
+  if(c.phase==='frage')return'❓ Die Frage ist der Satz mit dem <b>Fragezeichen</b> am Ende. Meistens steht sie ganz hinten.';
+  if(c.phase==='zahlen')return'🔢 Welche Zahlen brauchst du, um die Frage zu beantworten? Tippe sie alle an.'+(t.extra?'<br><b>'+t.extra+'</b>':'')+(t.words&&t.words.Vier?'<br>Achtung: Auch ein <b>Zahlwort</b> wie „Vier“ ist eine Zahl! Hier musst du nur 9 und 50 antippen.':'');
+  if(c.phase==='rechnen')return'💡 '+t.s[c.step].t;
+  if(c.phase==='ergebnis')return'🧮 '+calcHelp(t.s[c.step].r);
+  if(c.phase==='antwort')return'💬 Der Antwortsatz passt zur <b>Frage</b> und hat das richtige <b>Ergebnis</b> mit der richtigen <b>Einheit</b> (€, km, Stücke …).';
+}
+function calcHelp(r){
+  const [a,op,b]=r.split(' ');const x=+a,y=+b;
+  if(op==='·'){const big=Math.max(x,y),small=Math.min(x,y);
+    if(big>=10&&big%10){const z=big-big%10,e=big%10;return`Zerlege: ${big} · ${small} = ${z} · ${small} + ${e} · ${small} = ${z*small} + ${e*small}`;}
+    if(big>=10)return`Rechne erst ${big/10} · ${small} = ${big/10*small}. Dann hänge eine Null an.`;
+    return`Denk an das Einmaleins: ${small} · ${big}`;}
+  if(op===':')return`Frage dich: Welche Zahl mal ${y} gibt ${x}? ? · ${y} = ${x}`;
+  if(op==='+'||op==='−'){const z=y-y%10,e=y%10,w=op==='+'?'dazu':'weg',f=(p,q)=>op==='+'?p+q:p-q;
+    if(z&&e)return`Rechne in Schritten: ${x} ${op} ${z} = ${f(x,z)}, dann ${op} ${e}`;
+    if(!e&&x%10===0)return`Denke in Zehnern: ${x/10} Zehner ${op} ${y/10} Zehner`;
+    if(!e)return`Die Einer (${x%10}) bleiben gleich. Rechne nur bei den Zehnern: ${Math.floor(x/10)} ${op} ${y/10}`;
+    const r=op==='+'?10-x%10:x%10;
+    if(r&&r<y)return`Zerlege die ${y}: erst ${op} ${r} = ${f(x,r)}, dann noch ${op} ${y-r}`;
+    return`Rechne mit den Einern: ${x%10} ${op} ${y}`;}
+  return'Rechne in Ruhe.';
+}
+function showTip(){const tp=$('tip');tp.innerHTML=tipText();tp.classList.add('show');}
+function wrong(msgRetry,reveal){
+  state.cur.tries++;
+  if(state.cur.tries===1){feedback(false,'Noch nicht ganz. Versuch es nochmal! 🔁');showTip();return false;}
+  reveal();return true;
+}
+function runPhase(){
+  const c=state.cur;clearUI();renderSteps();
+  ({frage:phFrage,zahlen:phZahlen,rechnen:phRechnen,ergebnis:phErgebnis,antwort:phAntwort})[c.phase]();
+}
+function go(phase,delay=900){setTimeout(()=>{state.cur.phase=phase;runPhase();},delay);}
+function doneLine(html){$('doneLines').innerHTML+=`<div class="done-line">✔ ${html}</div>`;}
+
+// 1) Frage finden
+function phFrage(){
+  $('task').innerHTML='Tippe auf die <b>Frage</b> in der Aufgabe.';
+  const txt=$('story').querySelector('.txt');txt.classList.add('tapS');
+  let locked=false;
+  txt.querySelectorAll('.sent').forEach(s=>s.onclick=()=>{
+    if(locked)return;
+    txt.querySelectorAll('.sent').forEach(x=>x.classList.remove('bad'));
+    if(s.dataset.q==='1'){locked=true;s.classList.add('q');if(state.cur.tries===0)point();feedback(true,praise());done();}
+    else{s.classList.add('bad');if(wrong('',()=>{locked=true;txt.querySelector('[data-q="1"]').classList.add('q');feedback(false,'Das ist die Frage. Schau: Sie endet mit „?“');done(1600);}))locked=true;}
+  });
+  function done(d){txt.querySelectorAll('.sent').forEach(x=>x.onclick=null);txt.classList.remove('tapS');doneLine('Frage gefunden');go('zahlen',d);}
+}
+// 2) Zahlen finden
+function phZahlen(){
+  const t=state.cur.t;
+  $('task').innerHTML='Tippe <b>alle Zahlen</b> an, die du zum Rechnen <b>brauchst</b>.';
+  const txt=$('story').querySelector('.txt');txt.classList.add('tapN');
+  const nums=[...txt.querySelectorAll('.num')];
+  nums.forEach(n=>n.onclick=()=>n.classList.toggle('sel'));
+  const need=new Set(t.n.map(String));
+  addBtn('✔ Prüfen','green',()=>{
+    const sel=new Set(nums.filter(n=>n.classList.contains('sel')).map(n=>n.dataset.v));
+    const ok=sel.size===need.size&&[...need].every(v=>sel.has(v));
+    if(ok){if(state.cur.tries===0)point();feedback(true,praise());fin();}
+    else if(wrong('',()=>{nums.forEach(n=>{n.classList.toggle('sel',need.has(n.dataset.v));});
+      feedback(false,'Diese Zahlen brauchst du: <b>'+t.n.join(', ')+'</b>');fin(1900);})){}
+  });
+  function fin(d){nums.forEach(n=>n.onclick=null);txt.classList.remove('tapN');$('actions').innerHTML='';doneLine('Zahlen: '+t.n.join(', ')+(t.words&&t.words.Vier?' (und „Vier“ = 4)':''));go('rechnen',d);}
+}
+// 3) Rechnung wählen
+function phRechnen(){
+  const c=state.cur,t=c.t,s=t.s[c.step];
+  $('task').innerHTML=(t.s.length>1?`Schritt ${c.step+1} von ${t.s.length}: `:'')+'Welche <b>Rechnung</b> passt?';
+  const og=document.createElement('div');og.className='options';
+  const opts=shuffle(s.o);let locked=false;
+  const btns=opts.map(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o;
+    b.onclick=()=>{if(locked)return;
+      if(o===s.r){locked=true;b.classList.add('right');if(c.tries===0)point();feedback(true,praise());go('ergebnis');}
+      else{b.classList.add('bad');b.disabled=true;
+        if(wrong('',()=>{locked=true;btns[opts.indexOf(s.r)].classList.add('right');feedback(false,'Richtig ist: <b>'+s.r+'</b>');go('ergebnis',1900);}))locked=true;}
+    };og.appendChild(b);return b;});
+  $('stage').appendChild(og);
+}
+// 3b) Ausrechnen
+function phErgebnis(){
+  const c=state.cur,t=c.t,s=t.s[c.step];
+  $('task').innerHTML='Rechne aus!';
+  let val='';
+  const calc=document.createElement('div');calc.className='calc';
+  calc.innerHTML=`${s.r} = <span class="box" id="calcBox">&nbsp;</span>`;
+  const pad=document.createElement('div');pad.className='pad';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✔'].forEach(k=>{
+    const b=document.createElement('button');b.className='btn'+(k==='✔'?' green':'');b.textContent=k;
+    b.onclick=()=>{
+      if(k==='⌫')val=val.slice(0,-1);
+      else if(k==='✔'){if(!val)return;check();return;}
+      else if(val.length<5)val+=k;
+      $('calcBox').innerHTML=val||'&nbsp;';
+    };pad.appendChild(b);});
+  $('stage').appendChild(calc);$('stage').appendChild(pad);
+  function check(){
+    if(+val===s.e){if(c.tries===0)point();feedback(true,praise());fin(true);}
+    else{$('calcBox').style.color='var(--red)';
+      if(wrong('',()=>{$('calcBox').textContent=s.e;$('calcBox').style.color='var(--green)';feedback(false,'Das Ergebnis ist <b>'+s.e+'</b>.');fin(false,2000);})){}
+      else{setTimeout(()=>{val='';$('calcBox').innerHTML='&nbsp;';$('calcBox').style.color='';},700);}
+    }
+  }
+  function fin(ok,d){pad.querySelectorAll('button').forEach(b=>b.disabled=true);
+    c.results.push(ok);doneLine((t.s.length>1?`Schritt ${c.step+1}: `:'')+`${s.r} = ${s.e}`);
+    if(c.step<t.s.length-1){c.step++;go('rechnen',d);}else go('antwort',d);}
+}
+// 4) Antwortsatz
+function phAntwort(){
+  const c=state.cur,t=c.t;
+  $('task').innerHTML='Welcher <b>Antwortsatz</b> passt zur Frage?';
+  const og=document.createElement('div');og.className='options long';
+  const opts=shuffle(t.a);let locked=false;
+  const btns=opts.map(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o;
+    b.onclick=()=>{if(locked)return;
+      if(o===t.a[0]){locked=true;b.classList.add('right');if(c.tries===0)point();feedback(true,praise());endTask();}
+      else{b.classList.add('bad');b.disabled=true;
+        if(wrong('',()=>{locked=true;btns[opts.indexOf(t.a[0])].classList.add('right');feedback(false,'Richtig ist: <b>'+t.a[0]+'</b>');endTask();}))locked=true;}
+    };og.appendChild(b);return b;});
+  $('stage').appendChild(og);
+}
+function endTask(){
+  const c=state.cur;
+  if(c.results[c.results.length-1])state.solved++;
+  $('steps').querySelectorAll('span').forEach(s=>s.className='done');
+  const max=3+c.t.s.length*2;
+  addBtn(state.i<state.list.length-1?'Nächste Aufgabe ➡️':'Zum Ergebnis 🏆','blue',()=>{state.i++;nextTask();});
+  $('fb').innerHTML+=`<br><span style="font-size:1.1rem;color:var(--ink)">Diese Aufgabe: ${c.taskPts} von ${max} Punkten</span>`;
+}
+
+/* ================= Ende & Ergebnisse ================= */
+function stamp(){const d=new Date();return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+function finish(){
+  $('prog').style.width='100%';
+  const p=state.pts,m=state.max,q=p/m;
+  const stars=q>=.9?3:q>=.65?2:q>=.35?1:0;
+  $('endIco').textContent=['💪','🙂','😃','🏆'][stars];
+  $('endName').textContent=(stars>=2?'Super, ':'Gut gemacht, ')+state.name+'!';
+  $('endStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endPts').textContent=`${p} von ${m} Punkten`;
+  $('endSolved').textContent=`Richtig ausgerechnet: ${state.solved} von ${state.list.length} Aufgaben`;
+  const datum=stamp();
+  $('endInfo').textContent=`${LEVELS[state.lvl].ico} ${LEVELS[state.lvl].t} · ${datum}`;
+  save('fertig',datum);
+  show('s-end');
+}
+function save(status,datum){
+  if(state.sent)return;state.sent=true;
+  const r={name:state.name,spiel:"Sachaufgaben-Profi",stufe:LEVELS[state.lvl].t,punkte:`${state.pts} von ${state.max}`,
+    geloest:`${state.solved} von ${state.list.length}`,status,datum};
+  try{const all=JSON.parse(localStorage.getItem(KEY)||'[]');all.push(r);localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}
+  sendResult(r);
+}
+function sendResult(r){
+  const el=$('endSent');
+  const url=(window.SPIELE_EINSTELLUNGEN||{}).ergebnisAdresse;
+  if(!url||!/^https?:$/.test(location.protocol)){el.textContent='';return;}
+  el.style.color='var(--soft)';el.textContent='⏳ Ergebnis wird gesendet …';
+  fetch(url,{method:'POST',mode:'no-cors',body:new URLSearchParams(r)})
+    .then(()=>{el.style.color='var(--green)';el.textContent='✅ Ergebnis an die Lehrerin geschickt!';})
+    .catch(()=>{el.style.color='var(--red)';el.textContent='⚠️ Senden hat nicht geklappt – zeig das Ergebnis der Lehrerin.';});
+}
+function abortGame(){
+  if(!confirm('Spiel wirklich beenden?'))return;
+  if(state.i>0||state.pts>0){
+    const done=state.i;
+    save(`abgebrochen nach ${done} Aufgabe${done===1?'':'n'}`,stamp());
+  }
+  show('s-menu');
+}
+function openTeacher(){
+  let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  $('resTable').innerHTML=all.length?'<table><tr><th>Name</th><th>Stufe</th><th>Punkte</th><th>Gelöst</th><th>Status</th><th>Datum</th></tr>'+
+    all.slice().reverse().map(r=>`<tr><td>${r.name}</td><td>${r.stufe}</td><td><b>${r.punkte}</b></td><td>${r.geloest}</td><td>${r.status}</td><td>${r.datum}</td></tr>`).join('')+'</table>'
+    :'<p class="center muted">Noch keine Ergebnisse auf diesem Gerät.</p>';
+  show('s-teacher');
+}
+function clearResults(){if(!confirm('Alle Ergebnisse auf diesem Gerät löschen?'))return;try{localStorage.removeItem(KEY);}catch(e){}openTeacher();}
+
+buildMenus();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsere Lernspiele</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<script src="einstellungen.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Andika',system-ui,sans-serif;color:#2b2b3a;background:linear-gradient(160deg,#fff7e6,#eaf3ff);min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 40px}
+h1{text-align:center;font-size:2.4rem;margin:.2em 0}
+h2{font-size:1.6rem;margin:24px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+a.tile{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:22px;padding:20px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+a.tile:active{transform:translateY(3px)}
+.ico{font-size:2.6rem}.t{font-size:1.35rem;font-weight:700;margin-top:6px}.d{color:#6b6f80;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎮 Unsere Lernspiele</h1>
+  <div id="list"></div>
+</main>
+<script>
+const cfg = window.SPIELE_EINSTELLUNGEN || {spiele:[]};
+const byFach = {};
+cfg.spiele.forEach(s => (byFach[s.fach] = byFach[s.fach] || []).push(s));
+const list = document.getElementById('list');
+Object.keys(byFach).forEach(f => {
+  const h = document.createElement('h2'); h.textContent = f; list.appendChild(h);
+  const g = document.createElement('div'); g.className = 'grid';
+  byFach[f].forEach(s => {
+    const a = document.createElement('a'); a.className = 'tile'; a.href = s.ordner + '/';
+    const parts = [['ico', s.symbol], ['t', s.titel], ['d', s.text]];
+    parts.forEach(([c, v]) => { const d = document.createElement('div'); d.className = c; d.textContent = v; a.appendChild(d); });
+    g.appendChild(a);
+  });
+  list.appendChild(g);
+});
+</script>
+</body>
+</html>
