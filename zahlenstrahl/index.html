@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zahlenstrahl – Nachbarzahlen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, Klassenzimmer – groß genug fürs Whiteboard
+   IDEA: der lange Papier-Zahlenstrahl an der Klassenwand mit Fähnchen
+   PICTURE: Zahlenstrahl-Bänder mit Zahlen-Fähnchen, Zoom von 10 000 bis zum Zehner
+   COLOUR and TYPE: Himmelblau als Grund, Weiß, Sonnengelb als Akzent; Andika (Druckschrift) + Fredoka
+   LAYOUT: blaues Kopfband, darunter Zahlenstrahl groß, Aufgaben + Ziffernblock */
+:root{color-scheme:light dark;
+--bg:light-dark(#eaf5fd,#0e1b28);--card:light-dark(#fff,#16293b);--ink:light-dark(#123049,#e6f1fa);--mut:light-dark(#4d6a80,#9db6ca);
+--blue:light-dark(#1883d6,#4fb0f5);--band:light-dark(#1883d6,#0f3b5e);--soft:light-dark(#d5ebfb,#1d3a55);--rib:light-dark(#fff,#1b3349);
+--yel:#ffc928;--ok:light-dark(#178a4c,#4fd08a);--bad:light-dark(#d4452f,#ff7b66);--sol:light-dark(#c77700,#ffb547);
+--vn:light-dark(#b87800,#ffc04d);--nz:light-dark(#d4452f,#ff7b66);--nh:light-dark(#178a4c,#4fd08a);--nt:light-dark(#1883d6,#6cc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Druckschrift BY WOK","Andika",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fredoka","Andika",sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid #fff6;background:transparent;color:#fff;border-radius:999px;padding:8px 20px;min-height:44px;font-weight:700}
+.tab[aria-selected=true]{background:#fff;color:#0f4f80;border-color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,12px)}
+.fig{background:var(--card);border-radius:20px;padding:8px;box-shadow:0 2px 0 #0001,0 10px 30px #0b3a6014}
+svg{display:block;width:100%;height:auto}
+.rib{fill:var(--rib);stroke:var(--soft);stroke-width:2}
+.seg{fill:var(--yel);opacity:.28}
+.zoom{fill:var(--yel);opacity:.13}
+.ax{stroke:var(--ink);stroke-width:3}.axh{fill:var(--ink)}
+.tk{stroke:var(--ink);stroke-width:1.6}.tk.L{stroke-width:2.6}
+.lb{fill:var(--ink);text-anchor:middle;font-family:"Andika",sans-serif}
+.lb.hl{fill:var(--blue);font-weight:700}
+.nm{text-anchor:end;font:700 16px "Fredoka",sans-serif}
+.flag line{stroke:#8a6a3a;stroke-width:4;stroke-linecap:round}
+.flag rect{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+.flag text{text-anchor:middle;font:700 24px "Andika",sans-serif;fill:#123049}
+.flag{animation:drop .45s ease-out}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}}
+.mk rect{fill:var(--yel);stroke:var(--ink);stroke-width:2}.mk text{text-anchor:middle;font:700 24px "Fredoka";fill:#123049}.mk path{stroke:var(--ink);stroke-width:3;fill:none}
+.hidden{display:none!important}
+/* Einführung */
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.ctrl label{font-weight:700;margin-right:4px}
+#nIn{font:700 30px "Andika",sans-serif;width:6.2em;text-align:center;padding:6px 10px;border:3px solid var(--blue);border-radius:14px;background:var(--card);color:var(--ink)}
+.btn{min-height:44px;padding:8px 18px;border-radius:14px;border:2px solid var(--soft);background:var(--card);font-weight:700}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.y{background:var(--yel);border-color:var(--yel);color:#123049}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 2px 0 #0001}
+.card h3{font-size:20px;margin-bottom:8px}
+.chip{display:inline-block;font:600 14px "Fredoka";color:#fff;border-radius:8px;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.row3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:22px}
+.row3 b{font-size:24px;padding:2px 10px;border:2.5px solid var(--ink);border-radius:8px}
+.q{min-width:84px;min-height:44px;border:2.5px dashed var(--blue);border-radius:10px;background:var(--soft);font-weight:700;font-size:22px;padding:2px 10px;white-space:nowrap}
+.q.open{border-style:solid;background:var(--card);color:var(--blue)}
+.sm{color:var(--mut);font-size:15px;margin:8px 0 0}
+.note{margin:16px 0 0;color:var(--mut);font-size:15px}
+/* Spiel */
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
+.lv{text-align:left;border:0;background:var(--card);border-radius:18px;padding:16px 18px;min-height:120px;box-shadow:0 2px 0 #0001;display:grid;gap:6px;align-content:start}
+.lv:hover{box-shadow:0 0 0 3px var(--blue)}
+.lv .no{font:600 15px "Fredoka";width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+.lv strong{font:600 20px "Fredoka"}.lv span{color:var(--mut);font-size:15px;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--soft)}
+.dots i.cur{box-shadow:0 0 0 3px var(--blue)}.dots i.ok{background:var(--ok)}.dots i.part{background:var(--yel)}.dots i.no{background:var(--bad)}
+.score{font:600 20px "Fredoka"}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-top:16px}
+.task{background:var(--card);border-radius:20px;padding:18px 20px}
+.task h2{font-size:24px;margin-bottom:14px}
+table.tb{border-collapse:collapse;font-size:24px;margin:0 0 8px}
+.tb th{font:600 18px "Fredoka";padding:6px 14px;border:2px solid var(--ink);background:var(--soft)}
+.tb td{border:2px solid var(--ink);padding:8px 10px;text-align:center}
+.tb td.num{font-weight:700;padding:8px 20px}
+.eq{font-size:26px;display:flex;align-items:center;gap:10px;margin:6px 0 12px;flex-wrap:wrap;white-space:nowrap}
+.box{min-width:118px;height:56px;border:3px solid var(--mut);border-radius:12px;background:var(--bg);font:700 26px "Andika",sans-serif;padding:0 10px}
+.box.act{border-color:var(--blue);box-shadow:0 0 0 4px #1883d633}
+.box.ok{border-color:var(--ok);color:var(--ok)}.box.bad{border-color:var(--bad);animation:sh .35s}.box.sol{border-color:var(--sol);color:var(--sol)}
+.box.pick{border-style:dashed;border-color:var(--blue);animation:pulse 1.2s infinite}
+.box.ring{border-radius:50%/60%;border:4px solid var(--ok);box-shadow:0 0 0 4px #178a4c33}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #1883d633}}
+.fb{display:flex;gap:14px;align-items:center;margin-top:14px;min-height:80px}
+.fb p{margin:0;font-size:18px}
+#masc{width:72px;flex:none}
+.pad{background:var(--card);border-radius:20px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+.pad button{min-height:58px;border-radius:14px;border:2px solid var(--soft);background:var(--bg);font:700 26px "Andika",sans-serif}
+.pad .wide{grid-column:span 3;background:var(--blue);border-color:var(--blue);color:#fff;font:600 22px "Fredoka"}
+.pad .nx{background:var(--yel);border-color:var(--yel);color:#123049}
+.end{text-align:center;background:var(--card);border-radius:24px;padding:36px 20px}
+.end h2{font-size:clamp(30px,5vw,46px)}.stars{font-size:64px;color:var(--yel);letter-spacing:8px;margin:10px 0}
+.stars .off{color:var(--soft)}
+button,.box,.pad button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.who{background:var(--card);border-radius:20px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+.who label{font:600 22px "Fredoka"}
+.inp{font:700 22px "Andika",sans-serif;padding:8px 14px;border:3px solid var(--blue);border-radius:14px;background:var(--bg);color:var(--ink);width:min(100%,260px)}
+.lv:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 26px;text-align:left;margin:22px auto 0;max-width:820px;background:var(--bg);border-radius:18px;padding:18px 20px}
+.res h3{font-size:22px;margin-bottom:6px}
+.res ul{margin:8px 0 0;padding-left:20px;font-size:16px}.res li{margin:3px 0}
+.res .meta{font-size:17px;margin:0}
+.qr{background:#fff;padding:10px;border-radius:12px;width:min(240px,70vw);justify-self:center}.qr svg,.qr img,.qr canvas{display:block;width:100%!important;height:auto!important}
+.qrnote{font-size:14px;color:var(--mut);text-align:center;margin:6px 0 0;max-width:240px}
+#teach .card{margin-bottom:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+.tbl th{font:600 15px "Fredoka";color:var(--mut)}
+.tbl td.r{text-align:right;white-space:nowrap}
+.tbl details summary{cursor:pointer;color:var(--blue);font-weight:700}
+.tbl ul{margin:6px 0;padding-left:18px;font-size:15px}
+.bad-t{color:var(--bad);font-weight:700}.ok-t{color:var(--ok);font-weight:700}
+textarea.inp{width:100%;min-height:110px;font:400 15px/1.4 "Andika",monospace}
+.msg{font-weight:700;margin:8px 0 0}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.play{grid-template-columns:1fr}.box{min-width:96px}.tb th{padding:4px 6px;font-size:15px}table.tb{font-size:20px}.res{grid-template-columns:1fr}
+ header{padding:12px 14px}.tab{padding:6px 14px}.task{padding:14px}.task h2{font-size:20px}.eq{font-size:22px}.box{height:52px;font-size:24px}
+ .pad{padding:10px;gap:6px}.pad button{min-height:52px}.fb{min-height:60px}#masc{width:54px}.fb p{font-size:16px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--soft)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Zahlenstrahl – Nachbarzahlen</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab" id="tIntro" role="tab" aria-selected="true">Einführung</button>
+    <button class="tab" id="tGame" role="tab" aria-selected="false">Spielen</button>
+    <button class="tab" id="tTeach" role="tab" aria-selected="false">Lehrer</button>
+  </nav>
+</header>
+<main>
+<section id="intro">
+  <div class="ctrl">
+    <label for="nIn">Zahl:</label>
+    <input id="nIn" inputmode="numeric" autocomplete="off" value="4273">
+    <button class="btn" data-d="-1">− 1</button><button class="btn" data-d="1">+ 1</button>
+    <button class="btn y" id="rnd">Zufallszahl</button>
+    <button class="btn p" id="all">Alle aufdecken</button>
+  </div>
+  <div class="fig"><svg id="cas" viewBox="0 0 1000 720" role="img" aria-label="Zahlenstrahl vom Zahlenraum bis 10 000 bis zum Zehner-Abschnitt vergrößert"></svg></div>
+  <div class="cards" id="cards"></div>
+  <p class="note">Tipp für die Tafel: Erst überlegen lassen, dann die Fragezeichen antippen. Die gelben Abschnitte zeigen, welches Stück darunter vergrößert wird.</p>
+</section>
+
+<section id="game" class="hidden">
+  <div id="pick">
+    <form class="who" id="whoF">
+      <label for="who">Wie heißt du?</label>
+      <input class="inp" id="who" autocomplete="off" autocapitalize="words" maxlength="20" placeholder="Dein Vorname">
+      <button class="btn p" type="submit">Los geht's</button>
+      <span id="hello" style="font-size:18px"></span>
+    </form>
+    <h2 style="font-size:28px;margin-top:18px">Wähle eine Stufe</h2>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div id="run" class="hidden">
+    <div class="top">
+      <button class="btn" id="back">← Stufen</button>
+      <div class="dots" id="dots"></div>
+      <div class="score" id="score"></div>
+    </div>
+    <div class="fig"><svg id="gl" viewBox="0 0 1000 205" role="img" aria-label="Zahlenstrahl zur Aufgabe"></svg></div>
+    <div class="play">
+      <div class="task">
+        <h2 id="prompt"></h2>
+        <div id="rows"></div>
+        <div class="fb">
+          <svg id="masc" viewBox="0 0 80 80" aria-hidden="true">
+            <ellipse cx="40" cy="74" rx="22" ry="4" fill="#0002"/>
+            <path d="M40 6 C62 6 70 24 70 44 C70 62 58 72 40 72 C22 72 10 62 10 44 C10 24 18 6 40 6Z" fill="#ffc928" stroke="#123049" stroke-width="3"/>
+            <circle cx="30" cy="36" r="8" fill="#fff" stroke="#123049" stroke-width="2.5"/><circle cx="50" cy="36" r="8" fill="#fff" stroke="#123049" stroke-width="2.5"/>
+            <circle cx="32" cy="37" r="3.5" fill="#123049"/><circle cx="52" cy="37" r="3.5" fill="#123049"/>
+            <path id="mth" d="M30 54 Q40 58 50 54" fill="none" stroke="#123049" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <p id="fb">Tippe ein Kästchen an und gib die Zahl ein.</p>
+        </div>
+      </div>
+      <div class="pad" id="pad"></div>
+    </div>
+  </div>
+  <div id="end" class="end hidden">
+    <h2 id="endT"></h2>
+    <div class="stars" id="stars"></div>
+    <p id="endS" style="font-size:20px;margin:0"></p>
+    <div class="res">
+      <div>
+        <h3>Ergebnis-Karte</h3>
+        <p class="meta" id="rMeta"></p>
+        <ul id="rList"></ul>
+        <p class="sm">V/N = Vorgänger/Nachfolger · NZ/NH/NT = Nachbarzehner/-hunderter/-tausender</p>
+      </div>
+      <div><div class="qr" id="rQR"></div><p class="qrnote">Zeig diese Karte deiner Lehrerin. Sie scannt den QR-Code.</p></div>
+    </div>
+    <div class="ctrl" style="justify-content:center;margin-top:18px">
+      <button class="btn p" id="again">Nochmal spielen</button>
+      <button class="btn" id="other">Andere Stufe</button>
+    </div>
+  </div>
+</section>
+
+<section id="teach" class="hidden">
+  <div id="lock" class="card" style="max-width:520px">
+    <h3 id="lockT">Lehrerbereich</h3>
+    <p class="sm" id="lockS" style="margin:0 0 12px"></p>
+    <form id="pinF" class="ctrl" style="margin:0">
+      <input class="inp" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN" style="width:9em">
+      <button class="btn p" type="submit">Öffnen</button>
+    </form>
+    <p class="msg bad-t" id="pinM"></p>
+  </div>
+  <div id="tArea" class="hidden">
+    <div class="cards" style="margin-top:0">
+      <div class="card">
+        <h3>QR-Code zum Spiel</h3>
+        <div class="qr" id="gameQR"></div>
+        <p class="sm" style="overflow-wrap:anywhere">Link: <span id="gameUrl"></span></p>
+      </div>
+      <div class="card">
+        <h3>Ergebnis einlesen</h3>
+        <p class="sm" style="margin:0 0 8px">Wenn ein Kind zu Hause gespielt hat: Scanne den QR-Code auf seiner Ergebnis-Karte mit der Kamera deines Handys, kopiere den Text und füge ihn hier ein.</p>
+        <textarea class="inp" id="imp" placeholder="Nachbarzahlen | Name | Datum …"></textarea>
+        <div class="ctrl" style="margin:10px 0 0"><button class="btn p" id="impB">Hinzufügen</button></div>
+        <p class="msg" id="impM"></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctrl" style="justify-content:space-between">
+        <h3 style="margin:0">Ergebnisse auf diesem Gerät</h3>
+        <div class="ctrl" style="margin:0">
+          <input class="inp" id="flt" placeholder="Name suchen" style="width:12em;font-size:16px">
+          <button class="btn" id="cpy">Als Tabelle kopieren</button>
+          <button class="btn" id="clr">Alle löschen</button>
+          <button class="btn" id="lockB">Sperren</button>
+        </div>
+      </div>
+      <p class="msg" id="tM"></p>
+      <div class="scroll"><table class="tbl stack" id="tbl"></table></div>
+    </div>
+    <div class="card" style="max-width:520px">
+      <h3>PIN ändern</h3>
+      <form id="pin2F" class="ctrl" style="margin:0"><input class="inp" id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Neue PIN" style="width:9em"><button class="btn" type="submit">Speichern</button></form>
+      <p class="msg" id="pin2M"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const grp=s=>s.length>3?s.slice(0,-3)+' '+s.slice(-3):s;
+const fmt=n=>grp(String(n));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const COL={vn:'var(--vn)',10:'var(--nz)',100:'var(--nh)',1000:'var(--nt)'};
+const NB={10:['NZ','Nachbarzehner','Zehner'],100:['NH','Nachbarhunderter','Hunderter'],1000:['NT','Nachbartausender','Tausender']};
+
+function ruler(o){
+  const {a,b,minor,label,y,lbl=[],hi=[],flag=null,marks=[],seg=null,name='',col='',fh=118,fs=22,x0=70,x1=930}=o;
+  const P=v=>x0+(v-a)/(b-a)*(x1-x0);
+  let s=`<rect class="rib" x="${x0-45}" y="${y-30}" width="${x1-x0+90}" height="76" rx="14"/>`;
+  if(seg) s+=`<rect class="seg" x="${P(seg[0])}" y="${y-26}" width="${P(seg[1])-P(seg[0])}" height="68" rx="6"/>`;
+  s+=`<line class="ax" x1="${x0-25}" x2="${x1+30}" y1="${y}" y2="${y}"/><path class="axh" d="M${x1+42} ${y} l-15 -8 v16z"/>`;
+  for(let v=a;v<=b;v+=minor){const L=v%label===0,H=!L&&label%2===0&&v%(label/2)===0,h=L?17:H?12:7,x=P(v).toFixed(1);
+    s+=`<line class="tk${L?' L':''}" x1="${x}" x2="${x}" y1="${y-h}" y2="${y+(L?7:3)}"/>`;}
+  for(const v of new Set([...lbl,...hi])){if(v<a||v>b)continue;
+    s+=`<text class="lb${hi.includes(v)?' hl':''}" x="${P(v)}" y="${y+36}" font-size="${fs}">${fmt(v)}</text>`;}
+  for(const m of marks){const x=P(m.v);
+    s+=`<g class="mk"><rect x="${x-19}" y="${y-76}" width="38" height="36" rx="6"/><text x="${x}" y="${y-49}">${m.t}</text><path d="M${x} ${y-40} V${y-5}"/><path d="M${x-6} ${y-13} L${x} ${y-4} L${x+6} ${y-13}"/></g>`;}
+  if(flag!==null){const x=P(flag),t=fmt(flag),w=Math.max(72,t.length*14+26),top=y-fh;
+    s+=`<g class="flag"><line x1="${x}" x2="${x}" y1="${top+38}" y2="${y+2}"/><rect x="${x-w/2}" y="${top}" width="${w}" height="40" rx="5" transform="rotate(-3 ${x} ${top+20})"/><text x="${x}" y="${top+29}">${t}</text></g>`;}
+  if(name) s+=`<text class="nm" x="${x1+45}" y="${y+66}" fill="${col}">${name}</text>`;
+  return s;
+}
+const mult=(a,b,st)=>{const r=[];for(let v=Math.ceil(a/st)*st;v<=b;v+=st)r.push(v);return r};
+
+/* ---------- Einführung ---------- */
+let N=4273;
+function setN(v){
+  v=parseInt(String(v).replace(/\D/g,''),10);if(isNaN(v))v=1;N=Math.min(9999,Math.max(1,v));
+  $('#nIn').value=N;drawIntro();
+}
+function drawIntro(){
+  const Y=[120,290,460,630];
+  const L=[{a:0,b:10000,minor:100,label:1000,name:'Zahlenraum bis 10 000',col:'var(--ink)'}];
+  for(const u of [1000,100,10]){const lo=Math.floor(N/u)*u;L.push({a:lo,b:lo+u,minor:u/100>=1?u/100:1,label:u/10,name:NB[u][2]+'-Abschnitt: '+fmt(lo)+' bis '+fmt(lo+u),col:COL[u]});}
+  L[3].minor=1;L[3].label=1;
+  let s='';
+  for(let k=0;k<3;k++){const c=L[k],d=L[k+1],P=v=>70+(v-c.a)/(c.b-c.a)*860;
+    s+=`<polygon class="zoom" points="${P(d.a)},${Y[k]+46} ${P(d.b)},${Y[k]+46} 975,${Y[k+1]-30} 25,${Y[k+1]-30}"/>`;}
+  L.forEach((c,k)=>{s+=ruler({...c,y:Y[k],lbl:mult(c.a,c.b,c.label),flag:N,fh:100,fs:k===0?20:21,seg:k<3?[L[k+1].a,L[k+1].b]:null});});
+  $('#cas').innerHTML=s;
+  const q=v=>`<button class="q" data-v="${fmt(v)}" aria-label="aufdecken">?</button>`;
+  let h=`<div class="card"><h3><span class="chip" style="background:var(--vn)">V · N</span>Vorgänger und Nachfolger</h3>
+    <div class="row3">${q(N-1)}<span>←</span><b>${fmt(N)}</b><span>→</span>${q(N+1)}</div><p class="sm">1 weniger · 1 mehr</p></div>`;
+  for(const u of [10,100,1000]){const [ab,lg,nm]=NB[u],lo=Math.floor(N/u)*u,hi=lo+u,dl=N-lo,dh=hi-N;
+    h+=`<div class="card"><h3><span class="chip" style="background:${COL[u]}">${ab}</span>${lg}</h3>`;
+    if(N%u===0){h+=`<p style="font-size:20px;margin:0">${fmt(N)} ist selbst ein glatter ${nm}.</p></div>`;continue;}
+    h+=`<div class="row3">${q(lo)}<b>${fmt(N)}</b>${q(hi)}</div>
+      <p class="sm">${fmt(N)} liegt näher an: ${dl===dh?'<strong>keinem – genau in der Mitte</strong>':q(dl<dh?lo:hi)}</p></div>`;}
+  $('#cards').innerHTML=h;
+}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.q');if(!b)return;
+  const o=b.classList.toggle('open');b.textContent=o?b.dataset.v:'?';});
+$('#all').onclick=()=>{const qs=[...document.querySelectorAll('.q')],open=qs.some(b=>!b.classList.contains('open'));
+  qs.forEach(b=>{b.classList.toggle('open',open);b.textContent=open?b.dataset.v:'?'});$('#all').textContent=open?'Alle verdecken':'Alle aufdecken';};
+$('#nIn').addEventListener('change',e=>setN(e.target.value));
+$('#nIn').addEventListener('keydown',e=>{if(e.key==='Enter')setN(e.target.value)});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setN(N+ +b.dataset.d));
+$('#rnd').onclick=()=>{setN(R(1001,9998));$('#all').textContent='Alle aufdecken'};
+
+/* ---------- Aufgaben ---------- */
+function notRound(u){let n;do{n=R(u===1000?1001:120,9999)}while(n%u===0||n%u===u/2);return n}
+function tVN(){
+  let n=Math.random()<.45?pick([R(1,9)*1000,R(1,9)*1000-1,R(11,99)*100,R(11,99)*100-1,R(101,999)*10,R(101,999)*10-1]):R(1001,9998);
+  return {type:'vn',n,line:{a:n-5,b:n+5,minor:1,label:10,flag:n},lbl:[n-5,n+5],hint:[n-5,n+5],sol:[n-5,n-1,n+1,n+5],
+    prompt:'Finde den Vorgänger und den Nachfolger.',head:['Vorgänger','Zahl','Nachfolger'],ans:[n-1,n+1],
+    tip:'Der Vorgänger ist 1 weniger, der Nachfolger 1 mehr. Schau beim Übergang genau hin!'};
+}
+function tNB(u){
+  const n=notRound(u),lo=Math.floor(n/u)*u,hi=lo+u,[ab,lg]=NB[u];
+  return {type:'nb',n,u,line:{a:lo,b:hi,minor:u/10,label:u,flag:n},lbl:[],hint:[lo,hi],sol:[lo,hi],
+    prompt:`Schreibe beide ${lg} (${ab}) auf.`,head:[ab,'Zahl',ab],ans:[lo,hi],choose:n-lo<hi-n?lo:hi,
+    tip:`Die ${lg} sind glatte ${NB[u][2]}. Einer liegt vor ${fmt(n)}, einer danach. Ich habe sie am Zahlenstrahl dazugeschrieben.`};
+}
+function tLesen(){
+  const c=pick([1,2,3,4]);let a,b,minor,label;
+  if(c===1){a=R(100,994)*10;b=a+50;minor=1;label=10}
+  else if(c===2){a=R(10,95)*100;b=a+500;minor=10;label=100}
+  else if(c===3){a=0;b=10000;minor=100;label=1000}
+  else{a=R(1,9)*1000;b=a+1000;minor=10;label=100}
+  let v;do{v=a+minor*R(1,(b-a)/minor-1)}while(v%label===0);
+  const big=label/2;
+  return {type:'lesen',n:v,line:{a,b,minor,label,marks:[{v,t:'A'}]},lbl:mult(a,b,label),hint:mult(a,b,label),sol:[...mult(a,b,label)],hl:[v],
+    prompt:'Welche Zahl steht bei A?',ans:[v],tip:`Ein kleiner Strich bedeutet hier ${fmt(minor)}. Zähle von der beschrifteten Zahl links von A weiter.`};
+}
+function tSpr(){
+  const u=pick([10,100,1000]),n=notRound(u),lo=Math.floor(n/u)*u,hi=lo+u,[ab,lg]=NB[u];
+  return {type:'spr',n,u,line:{a:lo,b:hi,minor:u/10,label:u,flag:n},lbl:[lo,hi],hint:[lo,hi],sol:[lo,hi],
+    prompt:`Sprünge zu den ${lg}n (${ab})`,ans:[hi-n,n-lo],eq:[`${fmt(n)} + {0} = ${fmt(hi)}`,`${fmt(n)} − {1} = ${fmt(lo)}`],
+    tip:`Wie viele fehlen bis ${fmt(hi)}? Und wie viele musst du zurück bis ${fmt(lo)}?`};
+}
+const LV=[
+  ['Vorgänger & Nachfolger','4 272 ← 4 273 → 4 274',tVN],
+  ['Nachbarzehner','4 270 | 4 273 | 4 280',()=>tNB(10)],
+  ['Nachbarhunderter','4 200 | 4 273 | 4 300',()=>tNB(100)],
+  ['Nachbartausender','4 000 | 4 273 | 5 000',()=>tNB(1000)],
+  ['Zahlenstrahl lesen','Welche Zahl steht bei A?',tLesen],
+  ['Sprünge zu den Nachbarn','4 273 + 7 = 4 280',tSpr],
+  ['Profi-Mix','Alles gemischt',()=>pick([tVN,()=>tNB(10),()=>tNB(100),()=>tNB(1000),tLesen,tSpr])()]];
+$('#levels').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}"><span class="no">${i+1}</span><strong>${l[0]}</strong><span>${l[1]}</span></button>`).join('');
+
+/* ---------- Speicher ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const KEY='nbz_results_v1',GAME_URL=(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))?location.href.split('#')[0]:'(Adresse erscheint, sobald das Spiel online ist)';
+const two=n=>String(n).padStart(2,'0');
+const dstr=d=>`${two(d.getDate())}.${two(d.getMonth()+1)}.${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`;
+function qr(el,text){el.innerHTML='';const fail=m=>el.innerHTML=`<p style="color:#123049;font-size:14px;margin:0">${m}</p>`;
+  if(typeof qrcode!=='function')return fail('QR-Code konnte nicht geladen werden. Bitte Internet prüfen.');
+  try{if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+    const q=qrcode(0,'L');q.addData(text,'Byte');q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});}
+  catch(e){fail('Zu viele Daten für den QR-Code.')}}
+
+/* ---------- Name ---------- */
+let NAME=ls.get('nbz_name','');
+function setName(n){NAME=n.trim().slice(0,20);ls.set('nbz_name',NAME);$('#who').value=NAME;
+  $('#hello').textContent=NAME?`Hallo ${NAME}! Wähle eine Stufe.`:'';
+  document.querySelectorAll('.lv').forEach(b=>b.disabled=!NAME);}
+$('#whoF').addEventListener('submit',e=>{e.preventDefault();setName($('#who').value);if(NAME)$('#levels').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#who').addEventListener('input',e=>{if(!e.target.value.trim())setName('')});
+
+/* ---------- Spielablauf ---------- */
+const TOTAL=8;let G=null;
+function start(l){
+  if(!NAME){$('#who').focus();return}
+  G={l,tasks:Array.from({length:TOTAL},LV[l][2]),i:0,score:0,max:0,res:[],log:[],err:0,shown:0,t0:new Date()};
+  G.max=G.tasks.reduce((s,t)=>s+2+(t.choose!==undefined?1:0),0);
+  $('#pick').classList.add('hidden');$('#end').classList.add('hidden');$('#run').classList.remove('hidden');show();scrollTo(0,0);
+}
+function T(){return G.tasks[G.i]}
+function desc(t){
+  if(t.type==='vn')return `V/N von ${t.n}`;
+  if(t.type==='nb')return `${NB[t.u][0]} von ${t.n}`;
+  if(t.type==='lesen')return `Zahl bei A (Strahl ${t.line.a}-${t.line.b})`;
+  return `Sprünge von ${t.n} (${NB[t.u][0]} ${t.n-t.ans[1]} und ${t.n+t.ans[0]})`;
+}
+let LAST=null;
+function drawLine(lbl,hl=[]){LAST=[lbl,hl];const t=T(),sv=$('#gl'),nar=sv.clientWidth>0&&sv.clientWidth<620,W=nar?620:1000;
+  if(nar&&lbl.length>6)lbl=lbl.filter((v,i)=>i%2===0||i===lbl.length-1);
+  sv.setAttribute('viewBox',`0 0 ${W} 205`);
+  sv.innerHTML=ruler({...t.line,y:150,lbl,hi:hl,x0:nar?55:70,x1:W-70,fs:nar?(lbl.length>4?19:21):(t.type==='lesen'&&t.line.b-t.line.a===10000?20:22)})}
+new ResizeObserver(()=>{if(G&&LAST&&!$('#run').classList.contains('hidden'))drawLine(...LAST)}).observe($('#gl'));
+const box=i=>`<button class="box" data-i="${i}" aria-label="Antwortfeld ${i+1}"></button>`;
+function show(){
+  const t=T();G.vals=t.ans.map(()=>'');G.act=0;G.tries=0;G.phase='input';G.tw=[];G.cw='';
+  drawLine(t.lbl);$('#prompt').textContent=`${G.i+1}. ${t.prompt}`;
+  let h;
+  if(t.head)h=`<table class="tb"><tr>${t.head.map(x=>`<th>${x}</th>`).join('')}</tr><tr><td>${box(0)}</td><td class="num">${fmt(t.n)}</td><td>${box(1)}</td></tr></table>`;
+  else if(t.eq)h=t.eq.map(r=>`<div class="eq">${r.replace(/\{(\d)\}/,(m,i)=>box(+i))}</div>`).join('');
+  else h=`<div class="eq">A = ${box(0)}</div>`;
+  $('#rows').innerHTML=h;
+  say('Tippe ein Kästchen an und gib die Zahl ein.','');pad('in');upd();dots();
+}
+function upd(){document.querySelectorAll('#rows .box').forEach(b=>{const i=+b.dataset.i;b.textContent=grp(G.vals[i]);b.classList.toggle('act',G.phase==='input'&&i===G.act)})}
+function dots(){$('#dots').innerHTML=G.tasks.map((t,i)=>`<i class="${G.res[i]||''}${i===G.i?' cur':''}"></i>`).join('');$('#score').textContent=`⭐ ${G.score} Punkte`}
+function say(t,m){$('#fb').innerHTML=t;$('#mth').setAttribute('d',m==='ok'?'M28 50 Q40 64 52 50':m==='no'?'M31 58 Q40 50 49 58':'M30 54 Q40 58 50 54')}
+function pad(mode){
+  const p=$('#pad');
+  if(mode==='in')p.innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-k="${d}">${d}</button>`).join('')+`<button data-k="del" aria-label="Löschen">⌫</button><button data-k="0">0</button><button data-k="tab" aria-label="Nächstes Kästchen">⇥</button><button class="wide" data-k="chk">Prüfen</button>`;
+  else if(mode==='next')p.innerHTML=`<button class="wide nx" data-k="next">${G.i<TOTAL-1?'Nächste Aufgabe →':'Ergebnis ansehen →'}</button>`;
+  else p.innerHTML='';
+}
+function key(k){
+  if(!G||G.phase!=='input'){if(k==='next'&&G&&G.phase==='done')next();return}
+  if(/^\d$/.test(k)){if(G.vals[G.act].length<5)G.vals[G.act]+=k}
+  else if(k==='del')G.vals[G.act]=G.vals[G.act].slice(0,-1);
+  else if(k==='tab')G.act=(G.act+1)%G.vals.length;
+  else if(k==='chk')return check();
+  upd();
+}
+function check(){
+  const t=T(),bs=[...document.querySelectorAll('#rows .box')];
+  if(G.vals.some(v=>v===''))return say('Fülle zuerst alle Kästchen aus.','');
+  const ok=G.vals.map((v,i)=>+v===t.ans[i]);
+  bs.forEach((b,i)=>{b.classList.remove('bad','ok');void b.offsetWidth;b.classList.add(ok[i]?'ok':'bad')});
+  if(ok.every(Boolean)){
+    G.score+=G.tries===0?2:1;G.got=G.tries===0?'ok':'part';
+    if(t.choose!==undefined){G.phase='choose';pad('');
+      bs.forEach(b=>{b.classList.remove('ok');b.classList.add('pick')});drawLine(t.sol);
+      say(`Richtig! Welcher Nachbar liegt näher an <b>${fmt(t.n)}</b>? Tippe ihn an – so wie einkreisen.`,'ok');dots();return;}
+    return finish(pick(['Super!','Genau!','Prima gemacht!','Richtig!'])+' '+expl(t),'ok');
+  }
+  G.err++;G.tries++;G.tw.push(G.vals.map(Number).join('|'));
+  if(G.tries===1){G.vals=G.vals.map((v,i)=>ok[i]?v:'');G.act=ok.indexOf(false);drawLine(t.hint);say('Noch nicht ganz. '+t.tip,'no');upd();return}
+  G.vals=t.ans.map(String);G.got='no';G.shown++;
+  bs.forEach((b,i)=>{if(!ok[i]){b.classList.remove('bad');b.classList.add('sol')}});
+  finish('Schau dir die Lösung an: '+expl(t),'no');
+}
+function expl(t){
+  if(t.type==='vn')return `Vorgänger ${fmt(t.n-1)}, Nachfolger ${fmt(t.n+1)}.`;
+  if(t.type==='lesen')return `Bei A steht ${fmt(t.n)}.`;
+  if(t.type==='spr')return `${fmt(t.n)} + ${fmt(t.ans[0])} = ${fmt(t.n+t.ans[0])} und ${fmt(t.n)} − ${fmt(t.ans[1])} = ${fmt(t.n-t.ans[1])}.`;
+  const [lo,hi]=t.ans;return `${fmt(t.n)} liegt ${fmt(t.n-lo)} von ${fmt(lo)} und ${fmt(hi-t.n)} von ${fmt(hi)} entfernt – also näher an ${fmt(t.choose)}.`;
+}
+function choose(i){
+  const t=T(),bs=[...document.querySelectorAll('#rows .box')],c=t.ans.indexOf(t.choose);
+  bs.forEach(b=>b.classList.remove('pick'));bs.forEach((b,j)=>b.classList.add(j===c?'ring':'ok'));
+  if(i===c){G.score++;finish('Toll! '+expl(t),'ok')}
+  else{G.err++;G.cw=`„näher an“ falsch: ${t.ans[i]} statt ${t.choose}`;if(G.got==='ok')G.got='part';finish('Fast! '+expl(t),'no')}
+}
+function finish(msg,m){
+  const t=T();G.phase='done';G.res[G.i]=G.got;upd();
+  if(G.tw.length||G.cw){let x=desc(t)+': ';
+    if(G.tw.length)x+=G.tw.join(', dann ')+(G.tries>=2?' → Lösung gezeigt':' → dann richtig')+` (richtig: ${t.ans.join('|')})`;
+    else x+='richtig';
+    if(G.cw)x+='; '+G.cw;G.log.push(x);}
+  drawLine(t.sol,t.type==='vn'?[t.n-1,t.n+1]:t.hl||(t.type==='nb'?[t.choose]:[]));
+  say(msg,m);pad('next');dots();$('#pad button').focus();
+}
+function resultText(r){
+  const lines=[`Nachbarzahlen | ${r.name} | ${r.date}`,`Stufe ${r.lvl+1}: ${LV[r.lvl][0]} | ${r.score}/${r.max} Punkte | ${r.err} Fehler | ${r.shown}x Lösung gezeigt`];
+  const L=r.log.slice(0,14);L.forEach(x=>lines.push('- '+x));if(r.log.length>14)lines.push(`- … und ${r.log.length-14} weitere`);
+  return lines.join('\n');
+}
+function next(){
+  if(G.i<TOTAL-1){G.i++;show();return}
+  $('#run').classList.add('hidden');$('#end').classList.remove('hidden');scrollTo(0,0);
+  const p=G.score/G.max,s=p>=.9?3:p>=.6?2:1;
+  $('#endT').textContent=s===3?'Zahlenstrahl-Profi!':s===2?'Gut gemacht!':'Weiter üben!';
+  $('#stars').innerHTML=[1,2,3].map(k=>`<span class="${k>s?'off':''}">★</span>`).join('');
+  $('#endS').textContent=`${G.score} von ${G.max} Punkten`;
+  const r={id:Date.now()+'-'+R(100,999),name:NAME,date:dstr(G.t0),lvl:G.l,score:G.score,max:G.max,err:G.err,shown:G.shown,log:G.log};
+  r.text=resultText(r);
+  const all=ls.get(KEY,[]);all.push(r);ls.set(KEY,all.slice(-500));
+  $('#rMeta').innerHTML=`<b>${esc(r.name)}</b> · ${r.date}<br>Stufe ${r.lvl+1}: ${LV[r.lvl][0]} · <b>${r.score}/${r.max}</b> Punkte · <span class="${r.err?'bad-t':'ok-t'}">${r.err} Fehler</span>`;
+  $('#rList').innerHTML=r.log.length?r.log.map(x=>`<li>${esc(x)}</li>`).join(''):'<li class="ok-t">Alles beim ersten Versuch richtig!</li>';
+  qr($('#rQR'),r.text);
+}
+$('#levels').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)start(+b.dataset.l)};
+$('#pad').onclick=e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)};
+$('#rows').onclick=e=>{const b=e.target.closest('.box');if(!b||!G)return;const i=+b.dataset.i;
+  if(G.phase==='input'){G.act=i;upd()}else if(G.phase==='choose')choose(i)};
+const toPick=()=>{G=null;$('#run').classList.add('hidden');$('#end').classList.add('hidden');$('#pick').classList.remove('hidden')};
+$('#back').onclick=toPick;$('#other').onclick=toPick;$('#again').onclick=()=>start(G.l);
+document.addEventListener('keydown',e=>{
+  if($('#game').classList.contains('hidden')||!G||e.target.tagName==='INPUT')return;
+  if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');
+  else if(e.key==='Tab'&&G.phase==='input'){e.preventDefault();key('tab')}
+  else if(e.key==='Enter'){e.preventDefault();G.phase==='done'?next():key('chk')}
+});
+
+/* ---------- Lehrerbereich ---------- */
+let OPEN=false,armClr=false;
+function lockUI(){const has=ls.get('nbz_pin',null)!==null;
+  $('#lockT').textContent=has?'Lehrerbereich':'Lehrerbereich einrichten';
+  $('#lockS').textContent=has?'Bitte gib deine PIN ein.':'Lege eine PIN fest (mind. 4 Ziffern). Sie gilt nur auf diesem Gerät.';
+  $('#lock').classList.toggle('hidden',OPEN);$('#tArea').classList.toggle('hidden',!OPEN);if(OPEN)renderT();}
+$('#pinF').addEventListener('submit',e=>{e.preventDefault();const v=$('#pin').value.trim(),p=ls.get('nbz_pin',null);
+  if(p===null){if(!/^\d{4,8}$/.test(v)){$('#pinM').textContent='Bitte 4 bis 8 Ziffern.';return}ls.set('nbz_pin',v);OPEN=true}
+  else if(v===p)OPEN=true;else{$('#pinM').textContent='Falsche PIN.';return}
+  $('#pin').value='';$('#pinM').textContent='';lockUI();});
+$('#lockB').onclick=()=>{OPEN=false;lockUI()};
+$('#pin2F').addEventListener('submit',e=>{e.preventDefault();const v=$('#pin2').value.trim();
+  if(!/^\d{4,8}$/.test(v)){$('#pin2M').textContent='Bitte 4 bis 8 Ziffern.';return}ls.set('nbz_pin',v);$('#pin2').value='';$('#pin2M').textContent='Neue PIN gespeichert.';});
+function renderT(){
+  const f=$('#flt').value.trim().toLowerCase(),all=ls.get(KEY,[]).slice().reverse().filter(r=>!f||r.name.toLowerCase().includes(f));
+  $('#gameUrl').textContent=GAME_URL;if(!$('#gameQR').firstChild){if(/^https?:/.test(GAME_URL))qr($('#gameQR'),GAME_URL);else $('#gameQR').classList.add('hidden')}
+  if(!all.length){$('#tbl').innerHTML='<tr><td>Noch keine Ergebnisse auf diesem Gerät.</td></tr>';return}
+  $('#tbl').innerHTML=`<thead><tr><th>Name</th><th>Datum</th><th>Stufe</th><th>Punkte</th><th>Fehler</th><th>Details</th></tr></thead><tbody>`+
+   all.map(r=>`<tr><td data-l="Name"><b>${esc(r.name)}</b></td><td data-l="Datum">${esc(r.date)}</td><td data-l="Stufe">${esc(r.lvl+1)} · ${esc(LV[r.lvl]?LV[r.lvl][0]:'')}</td><td data-l="Punkte" class="r">${esc(r.score)}/${esc(r.max)}</td><td data-l="Fehler" class="r ${r.err?'bad-t':'ok-t'}">${esc(r.err)}${r.shown?` <span style="font-weight:400">(${esc(r.shown)}× Lösung)</span>`:''}</td>
+   <td data-l="Details">${r.log.length?`<details><summary>${r.log.length} Einträge</summary><ul>${r.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'<span class="ok-t">fehlerfrei</span>'}</td></tr>`).join('')+'</tbody>';
+}
+$('#flt').addEventListener('input',renderT);
+$('#impB').onclick=()=>{
+  const txt=$('#imp').value.trim().replace(/\r/g,''),ln=txt.split('\n').map(s=>s.trim()).filter(Boolean),m=$('#impM');
+  const h=(ln[0]||'').split(' | '),s=(ln[1]||'').match(/^Stufe (\d+):.*\| (\d+)\/(\d+) Punkte \| (\d+) Fehler(?: \| (\d+)x)?/);
+  if(h[0]!=='Nachbarzahlen'||h.length<3||!s){m.className='msg bad-t';m.textContent='Das sieht nicht wie eine Ergebnis-Karte aus. Bitte den ganzen Text einfügen.';return}
+  const all=ls.get(KEY,[]);
+  if(all.some(r=>r.text===txt)){m.className='msg';m.textContent='Dieses Ergebnis ist schon in der Liste.';return}
+  all.push({id:'imp-'+Date.now(),name:h[1].slice(0,20),date:h[2].slice(0,16),lvl:Math.min(6,Math.max(0,+s[1]-1)),score:+s[2],max:+s[3],err:+s[4],shown:+(s[5]||0),log:ln.slice(2).map(x=>x.replace(/^- /,'')),text:txt});
+  ls.set(KEY,all);$('#imp').value='';m.className='msg ok-t';m.textContent=`Ergebnis von ${h[1]} hinzugefügt.`;renderT();
+};
+$('#cpy').onclick=async()=>{
+  const all=ls.get(KEY,[]),rows=[['Name','Datum','Stufe','Punkte','Max','Fehler','Lösung gezeigt','Fehler-Details']].concat(all.map(r=>[r.name,r.date,`${r.lvl+1} ${LV[r.lvl]?LV[r.lvl][0]:''}`,r.score,r.max,r.err,r.shown,r.log.join(' ; ')]));
+  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/\t|\n/g,' ')).join('\t')).join('\n'));$('#tM').textContent='Kopiert – du kannst die Tabelle jetzt in Excel einfügen.'}
+  catch(e){$('#tM').textContent='Kopieren wurde vom Browser blockiert.'}
+};
+$('#clr').onclick=()=>{if(!armClr){armClr=true;$('#clr').textContent='Wirklich alle löschen?';$('#tM').textContent='Nochmal tippen, um alle Ergebnisse auf diesem Gerät endgültig zu löschen.';setTimeout(()=>{armClr=false;$('#clr').textContent='Alle löschen'},5000);return}
+  ls.set(KEY,[]);armClr=false;$('#clr').textContent='Alle löschen';$('#tM').textContent='Alle Ergebnisse gelöscht.';renderT();};
+
+/* ---------- Tabs ---------- */
+const VIEWS={einfuehrung:['#intro','#tIntro'],spielen:['#game','#tGame'],lehrer:['#teach','#tTeach']};
+function view(v){if(!VIEWS[v])v='spielen';for(const k in VIEWS){$(VIEWS[k][0]).classList.toggle('hidden',k!==v);$(VIEWS[k][1]).setAttribute('aria-selected',k===v)}
+  if(v==='lehrer')lockUI();}
+for(const k in VIEWS)$(VIEWS[k][1]).onclick=()=>{view(k);try{history.replaceState(null,'','#'+k)}catch(e){}};
+addEventListener('hashchange',()=>view(location.hash.slice(1)));
+view(location.hash.slice(1));
+setName(NAME);
+setN(4273);
+}
+</script>
+</body>
+</html>

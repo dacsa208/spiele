@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Präteritum-Profi – regelmäßige Verben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff8ec; --card:#ffffff; --ink:#2b2a33; --muted:#6b6878;
+    --stem:#2f6fdb; --te:#e0661b; --end:#16a37a;
+    --ok:#1f9d55; --bad:#d64545; --accent:#7a4fd6; --line:#eadfcb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Druckschrift BY WOK","Andika","Trebuchet MS",sans-serif;font-size:20px}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+  h1{font-size:2rem;margin:.2em 0 .1em;text-align:center}
+  h2{font-size:1.5rem;margin:.3em 0 .6em}
+  .sub{text-align:center;color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 4px 0 var(--line);margin-bottom:18px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:16px;padding:14px 18px;
+    background:#efe9ff;color:var(--ink);box-shadow:0 4px 0 #d8ccf5;transition:transform .08s}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #d8ccf5}
+  button.primary{background:var(--accent);color:#fff;box-shadow:0 4px 0 #5a35a8}
+  button.small{font-size:.8rem;padding:8px 12px}
+  .grid{display:grid;gap:12px}
+  .names{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .names button.sel{background:var(--accent);color:#fff}
+  .games{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .game-btn{text-align:left;padding:18px;background:#fff;box-shadow:0 4px 0 var(--line);border:3px solid var(--line)}
+  .game-btn .ico{font-size:2rem;display:block}
+  .game-btn b{display:block;font-size:1.1rem;margin:.2em 0}
+  .game-btn small{color:var(--muted);font-size:.8rem}
+  .game-btn .best{display:block;margin-top:6px;font-size:.8rem;color:var(--accent)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .pill{background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 var(--line);font-size:.9rem}
+  .progress{height:12px;background:#eee4d3;border-radius:99px;overflow:hidden;margin:6px 0 16px}
+  .progress div{height:100%;background:var(--accent);transition:width .3s}
+  .q{font-size:1.5rem;text-align:center;margin:10px 0 20px;line-height:1.5}
+  .q .hint{display:block;font-size:1rem;color:var(--muted);margin-top:6px}
+  .gap{display:inline-block;min-width:120px;border-bottom:3px dashed var(--accent);color:var(--accent);font-weight:700}
+  .opts{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .opts button{font-size:1.25rem;padding:18px;background:#fff;border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+  .opts button.right{background:#dcf5e5;border-color:var(--ok)}
+  .opts button.wrong{background:#fde2e2;border-color:var(--bad)}
+  .opts.one-col{grid-template-columns:1fr}
+  .feedback{min-height:64px;text-align:center;font-size:1.15rem;margin:16px 0 6px;line-height:1.4}
+  .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+  input[type=text]{font:inherit;font-size:1.4rem;padding:12px 16px;border-radius:14px;border:3px solid var(--line);width:100%;max-width:360px;text-align:center}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .center{text-align:center}
+  .stem{color:var(--stem);font-weight:700}
+  .te{color:var(--te);font-weight:700}
+  .end{color:var(--end);font-weight:700}
+  .e{color:#c0392b;font-weight:700;text-decoration:underline}
+  table{border-collapse:collapse;width:100%}
+  td,th{padding:8px 10px;border-bottom:2px solid #f1e9da;text-align:left}
+  .conj td:first-child{color:var(--muted);width:40%}
+  .conj td:last-child{font-size:1.3rem}
+  .verbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+  .verbs button{padding:10px 14px;font-size:1rem}
+  .verbs button.sel{background:var(--stem);color:#fff;box-shadow:0 4px 0 #1d4fa3}
+  .rule{background:#f6f2ff;border-radius:16px;padding:14px 16px;margin:12px 0;line-height:1.5}
+  .big{font-size:3.2rem;text-align:center;margin:6px 0}
+  .stars{font-size:2.6rem;text-align:center;letter-spacing:6px}
+  .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal .card{max-width:420px;width:100%}
+  .teacher-link{display:block;margin:30px auto 0;background:none;box-shadow:none;color:var(--muted);font-size:.8rem;text-decoration:underline}
+  .wrongs{font-size:.8rem;color:var(--muted)}
+  .shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .pop{animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .confetti{position:fixed;top:-20px;width:12px;height:12px;border-radius:3px;z-index:20;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (max-width:520px){html,body{font-size:17px}.q{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="scr-start">
+    <h1>⏰ Präteritum-Profi</h1>
+    <p class="sub">Regelmäßige Verben in der Vergangenheit</p>
+    <div class="card">
+      <h2>Wer spielt?</h2>
+      <div class="grid names" id="nameGrid"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="otherName" placeholder="anderer Name" style="font-size:1.1rem;max-width:260px">
+      </div>
+      <p class="center" style="margin-top:18px"><button class="primary" id="btnGo">Los geht's! ▶</button></p>
+    </div>
+    <button class="teacher-link" id="btnTeacher">👩‍🏫 Lehrkraft</button>
+  </section>
+
+  <!-- MENU -->
+  <section id="scr-menu" class="hidden">
+    <div class="top">
+      <span class="pill" id="who"></span>
+      <button class="small" id="btnChange">Name ändern</button>
+    </div>
+    <h1>Was möchtest du spielen?</h1>
+    <p class="sub">Tipp: Schau dir zuerst die Erklärung an!</p>
+    <div class="grid games" id="gameGrid"></div>
+  </section>
+
+  <!-- INTRO -->
+  <section id="scr-intro" class="hidden">
+    <div class="top"><button class="small" data-back>◀ Zurück</button></div>
+    <div class="card">
+      <h2>📖 Das Präteritum</h2>
+      <p>Mit dem <b>Präteritum</b> erzählt man, was <b>früher</b> oder <b>gestern</b> passiert ist. Man findet es oft in Geschichten und Märchen.</p>
+      <div class="rule">
+        Bei <b>regelmäßigen Verben</b> ist es ganz einfach:<br>
+        <span class="stem">Wortstamm</span> + <span class="te">te</span> + <span class="end">Endung</span><br>
+        <span style="font-size:1.3rem">spiel<span style="color:var(--muted)">en</span> → <span class="stem">spiel</span><span class="te">te</span></span>
+      </div>
+      <p><b>Tippe auf ein Verb</b> und schau, wie es sich verändert:</p>
+      <div class="verbs" id="introVerbs"></div>
+      <table class="conj" id="introTable"></table>
+      <div class="rule" id="introNote"></div>
+    </div>
+    <div class="card">
+      <h2>🔎 Präsens oder Präteritum?</h2>
+      <table>
+        <tr><th>Präsens (heute)</th><th>Präteritum (gestern)</th></tr>
+        <tr><td>Ich spiel<b>e</b> Fußball.</td><td>Ich spiel<span class="te">te</span> Fußball.</td></tr>
+        <tr><td>Wir lach<b>en</b> viel.</td><td>Wir lach<span class="te">te</span><span class="end">n</span> viel.</td></tr>
+        <tr><td>Du lern<b>st</b> Französisch.</td><td>Du lern<span class="te">te</span><span class="end">st</span> Französisch.</td></tr>
+      </table>
+      <p>👉 Das <span class="te">t</span> nach dem Wortstamm ist dein Erkennungszeichen für das Präteritum!</p>
+      <p class="center"><button class="primary" data-back>Ich bin bereit! 🎮</button></p>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="scr-play" class="hidden">
+    <div class="top">
+      <button class="small" id="btnQuit">◀ Menü</button>
+      <span class="pill" id="gameTitle"></span>
+      <span class="pill">⭐ <span id="score">0</span></span>
+    </div>
+    <div class="progress"><div id="bar" style="width:0%"></div></div>
+    <div class="card" id="qCard">
+      <div class="center" style="color:var(--muted)" id="qTask"></div>
+      <div class="q" id="qText"></div>
+      <div class="grid opts" id="qOpts"></div>
+      <div class="center hidden" id="qTypeBox">
+        <input type="text" id="qInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <p><button class="primary" id="btnCheck">Prüfen ✔</button></p>
+      </div>
+      <div class="feedback" id="fb"></div>
+      <p class="center"><button class="primary hidden" id="btnNext">Weiter ▶</button></p>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="scr-result" class="hidden">
+    <div class="card center">
+      <h2 id="resName"></h2>
+      <div id="resGame" style="color:var(--muted)"></div>
+      <div class="stars" id="resStars"></div>
+      <div class="big" id="resScore"></div>
+      <p id="resMsg"></p>
+      <div id="resWrong" class="rule" style="text-align:left"></div>
+      <p><button id="btnAgain">🔁 Nochmal</button> &nbsp; <button class="primary" id="btnMenu">Zum Menü</button></p>
+    </div>
+  </section>
+
+  <!-- TEACHER -->
+  <section id="scr-teacher" class="hidden">
+    <div class="top"><button class="small" id="btnTeacherBack">◀ Zurück</button>
+      <span><button class="small" id="btnCopy">📋 Kopieren</button> <button class="small" id="btnClear">🗑 Alle löschen</button></span></div>
+    <div class="card">
+      <h2>👩‍🏫 Ergebnisse auf diesem Gerät</h2>
+      <div id="teacherSummary"></div>
+      <h2 style="margin-top:20px">Alle Runden</h2>
+      <div style="overflow-x:auto"><table id="teacherTable"></table></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Bestätigungs-Fenster -->
+<div class="modal hidden" id="askModal">
+  <div class="card center">
+    <p id="askText" style="font-size:1.15rem"></p>
+    <p><button id="askNo">Nein</button> <button class="primary" id="askYes">Ja</button></p>
+  </div>
+</div>
+
+<!-- code modal -->
+<div class="modal hidden" id="codeModal">
+  <div class="card center">
+    <h2>Lehrkraft-Code</h2>
+    <input type="text" id="codeInput" autocomplete="off" autocapitalize="off">
+    <p id="codeMsg" style="color:var(--bad);min-height:1.2em"></p>
+    <p><button id="codeCancel">Abbrechen</button> <button class="primary" id="codeOk">OK</button></p>
+  </div>
+</div>
+
+<script>
+/* ======================= EINSTELLUNGEN ======================= */
+const LEHRER_CODE = "lehrer";        // Code für die Lehrkraft-Ansicht
+const KLASSE = ["Noah","Mia","Emir","Elena","Nolan","Teo","Jennah","Noam","Yara","Inaya",
+  "Merjema","Matias","Aaliyah","Caroline","Mariama","Alessio","Fatoumata"];
+/* Nur die regelmäßigen Verben aus der Verben-Liste (Nr. 1–10) */
+const VERBEN = ["arbeiten","fragen","hören","kaufen","lachen","lernen","machen","sagen","spielen","wohnen"];
+
+/* ======================= GRAMMATIK ======================= */
+const PERS = ["ich","du","er","wir","ihr","sie"];
+const PERS_LABEL = {ich:"ich",du:"du",er:"er/sie/es",wir:"wir",ihr:"ihr",sie:"sie/Sie"};
+const PR_END = {ich:"te",du:"test",er:"te",wir:"ten",ihr:"tet",sie:"ten"};
+const HABEN = {ich:"habe",du:"hast",er:"hat",wir:"haben",ihr:"habt",sie:"haben"};
+const stamm = v => v.slice(0,-2);
+const mitE = v => /[td]$/.test(stamm(v));
+function praet(v,p){ return stamm(v) + (mitE(v)?"e":"") + PR_END[p]; }
+function praes(v,p){
+  const s = stamm(v), e = mitE(v);
+  return {ich:s+"e",du:s+(e?"est":"st"),er:s+(e?"et":"t"),wir:v,ihr:s+(e?"et":"t"),sie:v}[p];
+}
+function partizip(v){ return "ge" + stamm(v) + (mitE(v)?"et":"t"); }
+function farbig(v,p){
+  const end = PR_END[p].slice(2);
+  return `<span class="stem">${stamm(v)}</span>${mitE(v)?'<span class="e">e</span>':''}<span class="te">te</span><span class="end">${end.slice(0)}</span>`.replace('<span class="te">te</span><span class="end">','<span class="te">te</span><span class="end">');
+}
+function endung(p){ return "-" + PR_END[p]; }
+const satzEnde = s => /[“!?]$/.test(s) ? s : s + ".";
+
+/* Satzbausteine (nur Verben aus der Liste) */
+const SAETZE = [
+  {s:"Ich",p:"ich",v:"spielen",r:"Fußball"},
+  {s:"Du",p:"du",v:"lernen",r:"Französisch"},
+  {s:"Mama",p:"er",v:"arbeiten",r:"im Garten"},
+  {s:"Wir",p:"wir",v:"lachen",r:"sehr viel"},
+  {s:"Ihr",p:"ihr",v:"kaufen",r:"Brot"},
+  {s:"Die Kinder",p:"sie",v:"hören",r:"Musik"},
+  {s:"Papa",p:"er",v:"machen",r:"einen Kuchen"},
+  {s:"Ich",p:"ich",v:"fragen",r:"die Lehrerin"},
+  {s:"Wir",p:"wir",v:"wohnen",r:"in Luxemburg"},
+  {s:"Du",p:"du",v:"sagen",r:"„Hallo!“"},
+  {s:"Ihr",p:"ihr",v:"spielen",r:"Verstecken"},
+  {s:"Mia",p:"er",v:"lernen",r:"ein Gedicht"},
+  {s:"Noah und Teo",p:"sie",v:"lachen",r:"laut"},
+  {s:"Du",p:"du",v:"kaufen",r:"ein Buch"},
+  {s:"Ich",p:"ich",v:"arbeiten",r:"am Computer"},
+  {s:"Oma",p:"er",v:"hören",r:"Radio"},
+  {s:"Wir",p:"wir",v:"machen",r:"eine Pause"},
+  {s:"Ihr",p:"ihr",v:"fragen",r:"den Busfahrer"},
+  {s:"Elena",p:"er",v:"wohnen",r:"in Esch"},
+  {s:"Die Kinder",p:"sie",v:"sagen",r:"„Danke!“"},
+  {s:"Ihr",p:"ihr",v:"arbeiten",r:"zusammen"},
+  {s:"Du",p:"du",v:"hören",r:"ein Lied"}
+];
+const satzPraes = t => satzEnde(`${t.s} ${praes(t.v,t.p)} ${t.r}`);
+const satzPraet = (t,p=t.p) => satzEnde(`${t.s} ${praet(t.v,p)} ${t.r}`);
+const satzPerf  = t => `${t.s} ${HABEN[t.p]} ${t.r} ${partizip(t.v)}.`;
+
+/* Lückensätze */
+const LUECKEN = [
+  {t:"Gestern ___ ich mit meinem Opa Fußball.",v:"spielen",p:"ich"},
+  {t:"Am Wochenende ___ wir einen Kuchen.",v:"machen",p:"wir"},
+  {t:"Mia ___ laut über den Witz.",v:"lachen",p:"er"},
+  {t:"Früher ___ meine Familie in Esch.",v:"wohnen",p:"er"},
+  {t:"Du ___ gestern lange für den Test.",v:"lernen",p:"du"},
+  {t:"Die Lehrerin ___ die Kinder nach den Hausaufgaben.",v:"fragen",p:"er"},
+  {t:"Ihr ___ am Samstag im Garten.",v:"arbeiten",p:"ihr"},
+  {t:"Noah ___ ein Eis im Supermarkt.",v:"kaufen",p:"er"},
+  {t:"Am Abend ___ wir Musik.",v:"hören",p:"wir"},
+  {t:"Die Kinder ___ „Guten Morgen!“ zur Lehrerin.",v:"sagen",p:"sie"},
+  {t:"Ich ___ meiner Mama die Wahrheit.",v:"sagen",p:"ich"},
+  {t:"Elena und Yara ___ zusammen Memory.",v:"spielen",p:"sie"},
+  {t:"Du ___ deine Freundin nach dem Weg.",v:"fragen",p:"du"},
+  {t:"Ihr ___ gestern sehr viel.",v:"lachen",p:"ihr"},
+  {t:"Der Bäcker ___ schon früh am Morgen.",v:"arbeiten",p:"er"},
+  {t:"Wir ___ früher in einem kleinen Haus.",v:"wohnen",p:"wir"},
+  {t:"Letzte Woche ___ ich ein neues Heft.",v:"kaufen",p:"ich"},
+  {t:"Ihr ___ die Wörter für das Diktat.",v:"lernen",p:"ihr"},
+  {t:"Du ___ das Lied im Radio.",v:"hören",p:"du"},
+  {t:"Teo ___ seine Hausaufgaben am Nachmittag.",v:"machen",p:"er"},
+  {t:"Gestern ___ ihr im Pausenhof Fangen.",v:"spielen",p:"ihr"},
+  {t:"Die Touristen ___ nach dem Weg zum Bahnhof.",v:"fragen",p:"sie"}
+];
+
+/* ======================= HILFEN ======================= */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function store(key,val){ try{ if(val===undefined) return JSON.parse(localStorage.getItem(key)||"null"); localStorage.setItem(key,JSON.stringify(val)); }catch(e){ return null; } }
+let memResults = [];
+function getResults(){ return store("praet_results") || memResults; }
+function saveResult(r){ const all = getResults(); all.push(r); memResults = all; store("praet_results", all); }
+
+/* Eigenes Fenster statt confirm()/alert(), funktioniert überall (auch am iPad) */
+function ask(text, onYes, nurOk){
+  $("askText").innerHTML = text;
+  $("askNo").classList.toggle("hidden", !!nurOk);
+  $("askYes").textContent = nurOk ? "OK" : "Ja";
+  $("askModal").classList.remove("hidden");
+  $("askYes").onclick = ()=>{ $("askModal").classList.add("hidden"); if(onYes) onYes(); };
+  $("askNo").onclick = ()=>$("askModal").classList.add("hidden");
+}
+
+/* ======================= FRAGEN-GENERATOREN ======================= */
+function qEndung(){
+  const v = pick(VERBEN), p = pick(PERS);
+  const forms = [...new Set(PERS.map(x=>praet(v,x)))];
+  const subj = {ich:"ich",du:"du",er:pick(["er","sie","es"]),wir:"wir",ihr:"ihr",sie:"sie"}[p];
+  return {task:"Welche Form passt?",
+    html:`<b>${subj}</b> <span class="gap">?</span><span class="hint">(${v})</span>`,
+    opts:shuffle(forms), answer:praet(v,p),
+    explain:`${PERS_LABEL[p]} → ${farbig(v,p)}  (Endung ${endung(p)})`,
+    item:`${subj} ${v}`};
+}
+function qZeitreise(){
+  const t = pick(SAETZE);
+  const richtig = satzPraet(t);
+  const andere = PERS.filter(x=>praet(t.v,x)!==praet(t.v,t.p));
+  const falsch = satzPraet(t,pick(andere));
+  return {task:"⏰ Zeitreise! Welcher Satz steht im <b>Präteritum</b>?",
+    html:satzPraes(t), oneCol:true,
+    opts:shuffle([richtig,falsch,satzPerf(t)]), answer:richtig,
+    explain:`Richtig ist: <b>${richtig}</b><br><small>(${satzPerf(t)} → das ist Perfekt.)</small>`,
+    item:satzPraes(t)};
+}
+function qErkennen(){
+  const t = pick(SAETZE);
+  const istPraet = Math.random()<0.5;
+  const satz = istPraet ? satzPraet(t) : satzPraes(t);
+  return {task:"Präsens oder Präteritum?",
+    html:satz,
+    opts:["Präsens (heute)","Präteritum (früher)"], fixed:true,
+    answer: istPraet ? "Präteritum (früher)" : "Präsens (heute)",
+    explain: istPraet ? `„${praet(t.v,t.p)}“ hat das <span class="te">te</span> → Präteritum.`
+                      : `„${praes(t.v,t.p)}“ hat kein <span class="te">te</span> → Präsens.`,
+    item:satz};
+}
+function qLuecke(){
+  const l = pick(LUECKEN);
+  return {task:"Schreibe das Verb im Präteritum.",
+    html:l.t.replace("___",'<span class="gap">&nbsp;?&nbsp;</span>') + `<span class="hint">(${l.v})</span>`,
+    type:true, answer:praet(l.v,l.p),
+    explain:`Richtig: <b>${l.t.replace("___",praet(l.v,l.p))}</b>`,
+    item:l.t.replace("___","…")+` (${l.v})`};
+}
+function qMix(){ return pick([qEndung,qZeitreise,qErkennen,qLuecke])(); }
+
+const GAMES = [
+  {id:"intro",ico:"📖",name:"Erklärung",desc:"So bildet man das Präteritum"},
+  {id:"endung",ico:"🧩",name:"Endungs-Baukasten",desc:"Wähle die richtige Form",gen:qEndung,n:10},
+  {id:"erkennen",ico:"🔍",name:"Präsens oder Präteritum?",desc:"Erkenne die Zeitform",gen:qErkennen,n:10},
+  {id:"zeitreise",ico:"⏰",name:"Zeitreise",desc:"Von heute nach gestern",gen:qZeitreise,n:10},
+  {id:"luecke",ico:"✏️",name:"Lückensätze",desc:"Schreibe das Verb selbst",gen:qLuecke,n:10},
+  {id:"mix",ico:"🏆",name:"Präteritum-Profi",desc:"Alles gemischt – die große Prüfung!",gen:qMix,n:15}
+];
+
+/* ======================= ABLAUF ======================= */
+let spieler = store("praet_name") || "";
+let game = null, qi = 0, score = 0, cur = null, answered = false, wrongs = [], seen = new Set();
+
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  $(id).classList.remove("hidden"); window.scrollTo(0,0);
+}
+
+/* Start */
+function renderNames(){
+  $("nameGrid").innerHTML = "";
+  KLASSE.forEach(n=>{
+    const b = document.createElement("button"); b.textContent = n;
+    if(n===spieler) b.classList.add("sel");
+    b.onclick = ()=>{ spieler=n; $("otherName").value=""; renderNames(); };
+    $("nameGrid").appendChild(b);
+  });
+}
+$("otherName").oninput = e=>{ spieler = e.target.value.trim(); renderNames(); };
+$("btnGo").onclick = ()=>{
+  if(!spieler){ $("nameGrid").classList.add("shake"); setTimeout(()=>$("nameGrid").classList.remove("shake"),400); return; }
+  store("praet_name",spieler); renderMenu(); show("scr-menu");
+};
+$("btnChange").onclick = ()=>{ renderNames(); show("scr-start"); };
+
+/* Menü */
+function renderMenu(){
+  $("who").textContent = "👤 " + spieler;
+  const res = getResults().filter(r=>r.name===spieler);
+  $("gameGrid").innerHTML = "";
+  GAMES.forEach(g=>{
+    const b = document.createElement("button"); b.className="game-btn";
+    let best = "";
+    if(g.gen){
+      const mine = res.filter(r=>r.game===g.name);
+      if(mine.length){ const m = Math.max(...mine.map(r=>r.score)); best = `<span class="best">Dein Rekord: ${m} / ${g.n}</span>`; }
+    }
+    b.innerHTML = `<span class="ico">${g.ico}</span><b>${g.name}</b><small>${g.desc}</small>${best}`;
+    b.onclick = ()=> g.id==="intro" ? (renderIntro(VERBEN[8]), show("scr-intro")) : startGame(g);
+    $("gameGrid").appendChild(b);
+  });
+}
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{renderMenu();show("scr-menu");});
+
+/* Erklärung */
+function renderIntro(v){
+  $("introVerbs").innerHTML = "";
+  VERBEN.forEach(x=>{
+    const b=document.createElement("button"); b.textContent=x; if(x===v) b.classList.add("sel");
+    b.onclick=()=>renderIntro(x); $("introVerbs").appendChild(b);
+  });
+  $("introTable").innerHTML = PERS.map(p=>`<tr><td>${PERS_LABEL[p]}</td><td>${farbig(v,p)}</td></tr>`).join("");
+  $("introNote").innerHTML = mitE(v)
+    ? `⚠️ <b>Achtung bei „${v}“:</b> Der Wortstamm <span class="stem">${stamm(v)}</span> endet auf <b>-t</b>. Darum kommt ein <span class="e">e</span> dazu, damit man es gut aussprechen kann: <span class="stem">${stamm(v)}</span><span class="e">e</span><span class="te">te</span>.`
+    : `Merke: <b>ich</b> und <b>er/sie/es</b> haben die gleiche Form: <b>${praet(v,"ich")}</b>.<br><b>wir</b> und <b>sie/Sie</b> auch: <b>${praet(v,"wir")}</b>.`;
+}
+
+/* Spiel */
+function startGame(g){
+  game=g; qi=0; score=0; wrongs=[]; seen=new Set();
+  $("gameTitle").textContent = g.ico+" "+g.name; $("score").textContent=0;
+  show("scr-play"); nextQ();
+}
+function newQ(){
+  for(let i=0;i<30;i++){ const q=game.gen(); if(!seen.has(q.item)){ seen.add(q.item); return q; } }
+  return game.gen();
+}
+function nextQ(){
+  if(qi>=game.n) return finish();
+  cur = newQ(); answered=false;
+  $("bar").style.width = (qi/game.n*100)+"%";
+  $("qTask").innerHTML = `Frage ${qi+1} von ${game.n} · ${cur.task}`;
+  $("qText").innerHTML = cur.html;
+  $("fb").textContent=""; $("fb").className="feedback";
+  $("btnNext").classList.add("hidden");
+  $("qOpts").innerHTML=""; $("qOpts").classList.toggle("one-col",!!cur.oneCol);
+  if(cur.type){
+    $("qTypeBox").classList.remove("hidden"); $("qOpts").classList.add("hidden");
+    $("qInput").value=""; $("qInput").disabled=false; $("btnCheck").classList.remove("hidden");
+    setTimeout(()=>$("qInput").focus(),50);
+  } else {
+    $("qTypeBox").classList.add("hidden"); $("qOpts").classList.remove("hidden");
+    cur.opts.forEach(o=>{
+      const b=document.createElement("button"); b.textContent=o;
+      b.onclick=()=>check(o,b); $("qOpts").appendChild(b);
+    });
+  }
+  $("qCard").classList.remove("pop"); void $("qCard").offsetWidth; $("qCard").classList.add("pop");
+}
+function norm(s){ return s.trim().toLowerCase().replace(/\s+/g," "); }
+function check(val,btn){
+  if(answered) return; answered=true;
+  const ok = norm(val)===norm(cur.answer);
+  if(ok){ score++; $("score").textContent=score; }
+  else wrongs.push({frage:cur.item, antwort:val||"(leer)", richtig:cur.answer});
+  if(cur.type){
+    $("qInput").disabled=true; $("btnCheck").classList.add("hidden");
+    $("qInput").style.borderColor = ok?"var(--ok)":"var(--bad)";
+  } else {
+    [...$("qOpts").children].forEach(b=>{ if(b.textContent===cur.answer) b.classList.add("right"); });
+    if(!ok){ btn.classList.add("wrong"); btn.classList.add("shake"); }
+  }
+  $("fb").className = "feedback " + (ok?"ok":"bad");
+  $("fb").innerHTML = (ok ? pick(["🎉 Super!","👏 Richtig!","🌟 Toll gemacht!","✅ Genau!"]) : "❌ Leider nicht.") + "<br>" + cur.explain;
+  qi++;
+  $("btnNext").classList.remove("hidden");
+}
+$("btnCheck").onclick = ()=>check($("qInput").value);
+$("qInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ answered ? nextQ() : check($("qInput").value); } });
+$("btnNext").onclick = ()=>{ $("qInput").style.borderColor=""; nextQ(); };
+$("btnQuit").onclick = ()=>ask("Zurück zum Menü?<br><small>Die Punkte von diesem Spiel werden nicht gespeichert.</small>", ()=>{ renderMenu(); show("scr-menu"); });
+
+function finish(){
+  $("bar").style.width="100%";
+  const now = new Date();
+  saveResult({name:spieler, game:game.name, score, max:game.n,
+    date: now.toLocaleDateString("de-LU")+" "+now.toLocaleTimeString("de-LU",{hour:"2-digit",minute:"2-digit"}),
+    wrongs});
+  const pct = score/game.n;
+  const stars = pct>=0.9?3:pct>=0.6?2:pct>=0.3?1:0;
+  $("resName").textContent = "👤 " + spieler;
+  $("resGame").textContent = game.ico+" "+game.name;
+  $("resStars").textContent = "⭐".repeat(stars) + "☆".repeat(3-stars);
+  $("resScore").textContent = `${score} / ${game.n}`;
+  $("resMsg").textContent = stars===3?"Wow! Du bist ein echter Präteritum-Profi! 🏆":stars===2?"Gut gemacht! Noch ein bisschen üben und du bist Profi! 💪":"Schau dir nochmal die Erklärung an und versuche es noch einmal! 📖";
+  $("resWrong").innerHTML = wrongs.length
+    ? "<b>Das übst du noch:</b><br>" + wrongs.map(w=>`• ${w.frage} → <b>${w.richtig}</b>`).join("<br>")
+    : "<b>Keine Fehler! 🎯</b>";
+  show("scr-result");
+  if(stars===3) confetti();
+}
+$("btnAgain").onclick = ()=>startGame(game);
+$("btnMenu").onclick = ()=>{ renderMenu(); show("scr-menu"); };
+
+function confetti(){
+  const cols=["#7a4fd6","#e0661b","#16a37a","#2f6fdb","#f2c94c"];
+  for(let i=0;i<60;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.style.left=Math.random()*100+"vw"; c.style.background=pick(cols);
+    c.style.animationDuration=(1.8+Math.random()*1.8)+"s"; c.style.animationDelay=(Math.random()*.6)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4500);
+  }
+}
+
+/* Lehrkraft */
+$("btnTeacher").onclick = ()=>{ $("codeInput").value=""; $("codeMsg").textContent=""; $("codeModal").classList.remove("hidden"); setTimeout(()=>$("codeInput").focus(),50); };
+$("codeCancel").onclick = ()=>$("codeModal").classList.add("hidden");
+function tryCode(){
+  if($("codeInput").value.trim().toLowerCase()===LEHRER_CODE){ $("codeModal").classList.add("hidden"); renderTeacher(); show("scr-teacher"); }
+  else $("codeMsg").textContent="Falscher Code.";
+}
+$("codeOk").onclick = tryCode;
+$("codeInput").addEventListener("keydown",e=>{ if(e.key==="Enter") tryCode(); });
+$("btnTeacherBack").onclick = ()=>{ renderNames(); show("scr-start"); };
+function renderTeacher(){
+  const all = getResults();
+  if(!all.length){ $("teacherSummary").innerHTML="<p>Noch keine Ergebnisse auf diesem Gerät.</p>"; $("teacherTable").innerHTML=""; return; }
+  const byName = {};
+  all.forEach(r=>{ (byName[r.name] ||= {}); const g=byName[r.name]; if(!g[r.game] || r.score/r.max > g[r.game].score/g[r.game].max) g[r.game]=r; });
+  const gnames = GAMES.filter(g=>g.gen).map(g=>g.name);
+  let h = `<div style="overflow-x:auto"><table><tr><th>Name</th>${gnames.map(g=>`<th style="font-size:.75rem">${g}</th>`).join("")}</tr>`;
+  Object.keys(byName).sort().forEach(n=>{
+    h += `<tr><td><b>${n}</b></td>` + gnames.map(g=>{ const r=byName[n][g]; return `<td>${r?`${r.score}/${r.max}`:"–"}</td>`; }).join("") + "</tr>";
+  });
+  $("teacherSummary").innerHTML = h + "</table></div><p class='wrongs'>Bestes Ergebnis pro Kind und Spiel.</p>";
+  $("teacherTable").innerHTML = `<tr><th>Datum</th><th>Name</th><th>Spiel</th><th>Punkte</th><th>Fehler</th></tr>` +
+    [...all].reverse().map(r=>`<tr><td>${r.date}</td><td>${r.name}</td><td>${r.game}</td><td><b>${r.score}/${r.max}</b></td><td class="wrongs">${(r.wrongs||[]).map(w=>`${w.frage}: „${w.antwort}“ statt „${w.richtig}“`).join("<br>")||"–"}</td></tr>`).join("");
+}
+$("btnClear").onclick = ()=>ask("Wirklich <b>alle</b> Ergebnisse auf diesem Gerät löschen?", ()=>{ memResults=[]; store("praet_results",[]); renderTeacher(); });
+$("btnCopy").onclick = ()=>{
+  const txt = "Datum\tName\tSpiel\tPunkte\tMax\n" + getResults().map(r=>`${r.date}\t${r.name}\t${r.game}\t${r.score}\t${r.max}`).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>ask("Kopiert! Du kannst die Tabelle z. B. in Excel einfügen.",null,true),
+         ()=>ask("Kopieren ging nicht automatisch. Markiere den Text:<br><textarea style='width:100%;height:150px'>"+txt+"</textarea>",null,true));
+};
+
+renderNames();
+</script>
+</body>
+</html>

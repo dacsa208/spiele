@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Satzglieder-Profi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --S:#2f6fdb; --P:#e03b3b; --A:#2e9e5b; --D:#f08c1a; --O:#8a4fd1; --Z:#c99700;
+  --ink:#2b2b3a; --soft:#6b6f80; --card:#ffffff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Andika',system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,#fff7e6 0%,#eaf3ff 100%);min-height:100vh;
+  -webkit-user-select:none;user-select:none}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:2.6rem;margin:.2em 0;text-align:center}
+h2{font-size:1.9rem;margin:.2em 0 .4em;text-align:center}
+p{font-size:1.3rem;line-height:1.5;margin:.4em 0}
+.center{text-align:center}
+.muted{color:var(--soft)}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 24px rgba(40,60,120,.10);margin:10px 0}
+.btn{font:inherit;font-weight:700;font-size:1.25rem;border:none;border-radius:18px;padding:14px 24px;
+  cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.red{background:var(--P);color:#fff}
+.btn.blue{background:var(--S);color:#fff}
+.btn.green{background:var(--A);color:#fff}
+.btn.small{font-size:1rem;padding:9px 14px;border-radius:12px}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.spacer{flex:1}
+
+/* Satzglied-Bausteine */
+.sentence{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:18px 0;min-height:70px}
+.block{position:relative;display:inline-flex;align-items:center;padding:12px 18px;border-radius:16px;font-size:1.6rem;font-weight:700;
+  background:#fff;border:3px solid #c9d2e3;color:var(--ink);cursor:pointer;
+  transition:background .3s,border-color .3s,color .3s,box-shadow .3s,opacity .3s}
+.block.S{background:var(--S);border-color:var(--S);color:#fff}
+.block.P{background:var(--P);border-color:var(--P);color:#fff}
+.block.A{background:var(--A);border-color:var(--A);color:#fff}
+.block.D{background:var(--D);border-color:var(--D);color:#fff}
+.block.O{background:var(--O);border-color:var(--O);color:#fff}
+.block.Z{background:var(--Z);border-color:var(--Z);color:#fff}
+.block.dim{opacity:.35}
+.block.wrong{border-color:var(--P);background:#ffe3e3;animation:shake .4s}
+.block.hint{box-shadow:0 0 0 5px #ffd84d}
+.tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:.75rem;background:#fff;color:var(--ink);
+  border-radius:8px;padding:1px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* Trennen */
+.words{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:22px 0;row-gap:16px}
+.word{font-size:1.8rem;font-weight:700;padding:6px 4px}
+.gap{width:34px;height:56px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:10px}
+.gap::after{content:"";width:4px;height:12px;border-radius:2px;background:#c9d2e3}
+.gap.on::after{height:48px;width:6px;background:var(--P)}
+.gap.missed::after{height:48px;width:6px;background:#f2b200}
+.gap.extra::after{height:48px;width:6px;background:#bbb}
+
+/* Header im Spiel */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.progress{flex:1;height:16px;background:#dfe6f3;border-radius:10px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--A),#7fd18f);width:0;transition:width .4s}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:1.1rem}
+.task{font-size:1.45rem;text-align:center;margin:6px 0}
+.qbadge{display:inline-block;background:#fff3c4;border-radius:12px;padding:4px 12px;font-weight:700}
+.feedback{min-height:70px;text-align:center;font-size:1.4rem;font-weight:700;margin-top:6px}
+.feedback.ok{color:var(--A)} .feedback.no{color:var(--P)}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;margin:8px auto}
+.options .btn{font-size:1.35rem;padding:16px}
+.options .btn.right{background:var(--A);color:#fff}
+.options .btn.bad{background:var(--P);color:#fff}
+
+/* Baumeister */
+.slot{min-height:76px;border:3px dashed #b9c4da;border-radius:20px;padding:6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;background:rgba(255,255,255,.6)}
+.pool{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;min-height:70px}
+
+/* Menüs */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:10px}
+.tile{background:#fff;border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:center;border:none;font:inherit;color:var(--ink)}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.tile .ico{font-size:2.6rem}
+.tile .t{font-size:1.35rem;font-weight:700;margin-top:4px}
+.tile .d{font-size:1rem;color:var(--soft);margin-top:4px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.names .btn{font-size:1.3rem}
+
+/* Einführung */
+.slide{display:none;animation:pop .35s}
+.slide.active{display:block}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.dots span{width:12px;height:12px;border-radius:50%;background:#cfd8ea}
+.dots span.on{background:var(--P)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.legend div{border-radius:16px;padding:12px 14px;color:#fff;font-size:1.15rem}
+.legend b{display:block;font-size:1.3rem}
+.qbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.qbtns .btn{font-size:1.15rem}
+.merke{border-left:8px solid var(--P);background:#fff4f4;border-radius:14px;padding:12px 16px;font-size:1.25rem;margin:10px 0}
+.big{font-size:5rem;text-align:center;line-height:1}
+.stars{font-size:3.6rem;text-align:center;letter-spacing:6px}
+
+table{width:100%;border-collapse:collapse;font-size:1.05rem}
+th,td{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}
+th{background:#f3f6fb}
+@media (max-width:600px){
+  h1{font-size:2rem} .block{font-size:1.25rem;padding:9px 12px} .word{font-size:1.4rem} .gap{width:26px}
+  .options{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section id="s-start" class="screen active">
+  <div class="spacer"></div>
+  <div class="big">🧱</div>
+  <h1>Satzglieder-Profi</h1>
+  <p class="center muted">Finde die Bausteine im Satz!</p>
+  <div class="row" style="margin-top:24px">
+    <button class="btn blue" onclick="startIntro()">📖 Einführung</button>
+    <button class="btn red" onclick="show('s-names')">🎮 Spielen</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="row"><button class="btn small" onclick="openTeacher()">👩‍🏫 Ergebnisse (Lehrerin)</button></div>
+</section>
+
+<!-- EINFÜHRUNG -->
+<section id="s-intro" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="show('s-start')">🏠</button>
+    <div class="spacer"></div>
+    <div class="dots" id="dots"></div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="slide card" data-s="0">
+    <h2>🧱 Sätze bestehen aus Bausteinen</h2>
+    <p>Ein Satz ist wie ein Haus aus Bausteinen. Diese Bausteine heißen <b>Satzglieder</b>.</p>
+    <div class="sentence">
+      <span class="block">Der Hund</span><span class="block">bellt</span><span class="block">im Garten.</span>
+    </div>
+    <p>Ein Satzglied kann <b>ein Wort</b> sein („bellt“) oder aus <b>mehreren Wörtern</b> bestehen („im Garten“).</p>
+  </div>
+
+  <div class="slide card" data-s="1">
+    <h2>🔄 Die Umstellprobe</h2>
+    <p>Wir stellen den Satz um. <b>Wörter, die immer zusammenbleiben, sind ein Satzglied.</b></p>
+    <div class="sentence" id="flipBox"></div>
+    <div class="row"><button class="btn green" onclick="flipNext()">🔄 Umstellen!</button></div>
+    <p class="center" style="margin-top:14px">Schau genau: Das <b style="color:var(--P)">Verb</b> bleibt immer an <b>2. Stelle</b>!</p>
+    <p class="center muted">Satzglieder trennst du mit Strichen: Mia | liest | am Abend | ein Buch.</p>
+  </div>
+
+  <div class="slide card" data-s="2">
+    <h2>❤️ Prädikat und 💙 Subjekt</h2>
+    <div class="legend">
+      <div style="background:var(--P)"><b>Prädikat</b>Was tut jemand?<br>Das ist das Verb. Es steht an 2. Stelle.</div>
+      <div style="background:var(--S)"><b>Subjekt</b>Wer oder was?<br>Wer tut etwas?</div>
+    </div>
+    <div class="sentence" id="spBox"></div>
+    <div class="qbtns" id="spBtns"></div>
+    <div class="merke">Das Prädikat ist immer das <b>Verb</b>. Im Aussagesatz steht es an <b>2. Stelle</b>.</div>
+  </div>
+
+  <div class="slide card" data-s="3">
+    <h2>💚 Akkusativobjekt und 🧡 Dativobjekt</h2>
+    <div class="legend">
+      <div style="background:var(--A)"><b>Akkusativobjekt</b>Wen oder was?</div>
+      <div style="background:var(--D)"><b>Dativobjekt</b>Wem?</div>
+    </div>
+    <div class="sentence" id="adBox"></div>
+    <div class="qbtns" id="adBtns"></div>
+    <div class="merke">Pass auf! <b>Wer?</b> fragt nach dem <b style="color:var(--S)">Subjekt</b>.
+      <b>Wen?</b> fragt nach dem <b style="color:var(--A)">Akkusativobjekt</b>.
+      <b>Wem?</b> fragt nach dem <b style="color:var(--D)">Dativobjekt</b>.</div>
+  </div>
+
+  <div class="slide card" data-s="4">
+    <h2>💜 Ort und 💛 Zeit</h2>
+    <div class="legend">
+      <div style="background:var(--O)"><b>Ortsangabe</b>Wo? Wohin? Woher?</div>
+      <div style="background:var(--Z)"><b>Zeitangabe</b>Wann? Wie lange? Seit wann?</div>
+    </div>
+    <div class="sentence" id="ozBox"></div>
+    <div class="qbtns" id="ozBtns"></div>
+    <div class="merke">Ortsangaben und Zeitangaben bestehen oft aus <b>mehreren Wörtern</b>: <i>im Hallenbad, am Montag, nach der Schule</i>.</div>
+  </div>
+
+  <div class="slide card" data-s="5">
+    <h2>🕵️ Frag nach!</h2>
+    <p class="center">Mit Fragen findest du alle Satzglieder. Tippe auf eine Frage!</p>
+    <div class="sentence" id="qBox"></div>
+    <div class="qbtns" id="qBtns"></div>
+    <p class="center feedback" id="qInfo"></p>
+  </div>
+
+  <div class="slide card" data-s="6">
+    <h2>📌 Merke</h2>
+    <div class="merke">Satzglieder sind die <b>Bausteine</b> eines Satzes. Wörter, die beim <b>Umstellen</b> zusammenbleiben, bilden ein Satzglied.</div>
+    <div class="legend">
+      <div style="background:var(--S)"><b>Subjekt</b>Wer oder was?</div>
+      <div style="background:var(--P)"><b>Prädikat</b>Was tut jemand?</div>
+      <div style="background:var(--A)"><b>Akkusativobjekt</b>Wen oder was?</div>
+      <div style="background:var(--D)"><b>Dativobjekt</b>Wem?</div>
+      <div style="background:var(--O)"><b>Ortsangabe</b>Wo? / Wohin?</div>
+      <div style="background:var(--Z)"><b>Zeitangabe</b>Wann?</div>
+    </div>
+    <div class="row" style="margin-top:18px"><button class="btn red" onclick="show('s-names')">🎮 Los geht's!</button></div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="prevBtn" onclick="slide(-1)">⬅️ Zurück</button>
+    <button class="btn blue" id="nextBtn" onclick="slide(1)">Weiter ➡️</button>
+  </div>
+</section>
+
+<!-- NAMEN -->
+<section id="s-names" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
+  <h2>Wer spielt? 👋</h2>
+  <p class="center muted">Tippe auf deinen Namen.</p>
+  <div class="names" id="nameGrid"></div>
+</section>
+
+<!-- THEMEN -->
+<section id="s-menu" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-names')">⬅️</button><div class="spacer"></div><span class="pill" id="menuName"></span></div>
+  <h2>Was möchtest du spielen?</h2>
+  <div class="grid" id="modeGrid"></div>
+</section>
+
+<!-- SPIEL -->
+<section id="s-game" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="if(confirm('Spiel abbrechen?'))show('s-menu')">✖</button>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="pill" id="score">⭐ 0</span>
+  </div>
+  <div class="card" style="flex:1;display:flex;flex-direction:column">
+    <div class="center muted" id="modeLabel"></div>
+    <div class="task" id="task"></div>
+    <div id="stage" style="flex:1"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="row">
+      <button class="btn green" id="checkBtn">✔ Prüfen</button>
+      <button class="btn blue" id="nextQ" style="display:none">Weiter ➡️</button>
+    </div>
+  </div>
+</section>
+
+<!-- ERGEBNIS -->
+<section id="s-end" class="screen">
+  <div class="spacer"></div>
+  <div class="card center">
+    <div class="big" id="endIco">🏆</div>
+    <h2 id="endName"></h2>
+    <div class="stars" id="endStars"></div>
+    <p style="font-size:2rem;font-weight:700" id="endPts"></p>
+    <p class="muted" id="endInfo"></p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn green" onclick="startGame(state.mode)">🔁 Nochmal</button>
+      <button class="btn blue" onclick="show('s-menu')">📚 Anderes Thema</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- LEHRERIN -->
+<section id="s-teacher" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div>
+    <button class="btn small" onclick="clearResults()">🗑 Alle löschen</button></div>
+  <h2>👩‍🏫 Ergebnisse auf diesem Gerät</h2>
+  <div class="card" id="resTable"></div>
+</section>
+
+<script>
+/* ---------- Daten ---------- */
+const ROLES = {
+  S:{n:"Subjekt",          q:"Wer oder was?"},
+  P:{n:"Prädikat",         q:"Was tut jemand?"},
+  A:{n:"Akkusativobjekt",  q:"Wen oder was?"},
+  D:{n:"Dativobjekt",      q:"Wem?"},
+  O:{n:"Ortsangabe",       q:"Wo? / Wohin?"},
+  Z:{n:"Zeitangabe",       q:"Wann?"}
+};
+// Satzglieder in Kleinschreibung wie in der Satzmitte – der Satzanfang wird automatisch großgeschrieben
+const SENT = [
+ [["Noah","S"],["spielt","P"],["nach der Schule","Z"],["Fußball","A"]],
+ [["Mia","S"],["liest","P"],["am Abend","Z"],["ein Buch","A"]],
+ [["der Hund","S"],["bellt","P"],["im Garten","O"]],
+ [["Emir","S"],["schenkt","P"],["seiner Oma","D"],["eine Kerze","A"]],
+ [["im Winter","Z"],["bauen","P"],["die Kinder","S"],["einen Schneemann","A"]],
+ [["Elena","S"],["backt","P"],["heute","Z"],["Plätzchen","A"]],
+ [["die Lehrerin","S"],["erklärt","P"],["den Kindern","D"],["die Aufgabe","A"]],
+ [["am Montag","Z"],["schwimmt","P"],["Nolan","S"],["im Hallenbad","O"]],
+ [["Teo","S"],["malt","P"],["in der Pause","Z"],["einen Stern","A"]],
+ [["Jennah","S"],["hilft","P"],["ihrem Bruder","D"]],
+ [["im Klassenzimmer","O"],["steht","P"],["ein Weihnachtsbaum","S"]],
+ [["Noam","S"],["trinkt","P"],["warmen Kakao","A"]],
+ [["Yara und Inaya","S"],["singen","P"],["im Chor","O"]],
+ [["morgen","Z"],["besucht","P"],["Merjema","S"],["ihre Tante","A"]],
+ [["Matias","S"],["füttert","P"],["am Morgen","Z"],["die Katze","A"]],
+ [["der Nikolaus","S"],["bringt","P"],["den Kindern","D"],["Geschenke","A"]],
+ [["Aaliyah","S"],["wohnt","P"],["in Luxemburg","O"]],
+ [["Caroline","S"],["schreibt","P"],["ihrer Freundin","D"],["einen Brief","A"]],
+ [["nach dem Essen","Z"],["spielen","P"],["Mariama und Alessio","S"],["Karten","A"]],
+ [["Fatoumata","S"],["tanzt","P"],["auf der Bühne","O"]],
+ [["die Katze","S"],["schläft","P"],["auf dem Sofa","O"]],
+ [["der Bus","S"],["kommt","P"],["um acht Uhr","Z"]],
+ [["am Wochenende","Z"],["fährt","P"],["Papa","S"],["in die Stadt","O"]],
+ [["die Kinder","S"],["basteln","P"],["einen Kamin","A"]],
+ [["Oma","S"],["strickt","P"],["im Wohnzimmer","O"],["einen Schal","A"]],
+ [["in der Turnhalle","O"],["werfen","P"],["die Kinder","S"],["Bälle","A"]],
+ [["Mama","S"],["kauft","P"],["dem Baby","D"],["eine Mütze","A"]],
+ [["am Freitag","Z"],["schreibt","P"],["die Klasse","S"],["einen Test","A"]],
+ [["Noah","S"],["gibt","P"],["dem Lehrer","D"],["das Heft","A"]],
+ [["am Abend","Z"],["liest","P"],["Papa","S"],["den Kindern","D"],["eine Geschichte","A"]],
+ [["Inaya","S"],["zeigt","P"],["ihrer Mama","D"],["ein Bild","A"]],
+ [["der Ball","S"],["gehört","P"],["dem Jungen","D"]],
+ [["Alessio","S"],["bringt","P"],["morgen","Z"],["seinem Freund","D"],["ein Spiel","A"]],
+ [["in der Pause","Z"],["hilft","P"],["Mariama","S"],["dem kleinen Kind","D"]],
+ [["Opa","S"],["erzählt","P"],["den Enkeln","D"],["im Wohnzimmer","O"],["ein Märchen","A"]],
+ [["die Kinder","S"],["schenken","P"],["der Lehrerin","D"],["am letzten Schultag","Z"],["Blumen","A"]],
+ [["der Weihnachtsmann","S"],["bringt","P"],["dem Mädchen","D"],["eine Puppe","A"]],
+ [["heute","Z"],["spielen","P"],["die Kinder","S"],["im Schnee","O"]],
+ [["Teo","S"],["wartet","P"],["um acht Uhr","Z"],["an der Bushaltestelle","O"]],
+ [["im Sommer","Z"],["fährt","P"],["Elena","S"],["ans Meer","O"]],
+ [["Yara","S"],["kauft","P"],["am Samstag","Z"],["im Supermarkt","O"],["Äpfel","A"]],
+ [["nach der Schule","Z"],["geht","P"],["Noam","S"],["nach Hause","O"]],
+ [["der Vogel","S"],["sitzt","P"],["auf dem Dach","O"]],
+ [["am Sonntag","Z"],["besucht","P"],["Caroline","S"],["ihren Opa","A"]],
+ [["Nolan","S"],["sucht","P"],["seinen Schal","A"]],
+ [["die Kinder","S"],["singen","P"],["am Freitag","Z"],["in der Kirche","O"]]
+];
+const NAMES = ["Noah","Mia","Emir","Elena","Nolan","Teo","Jennah","Noam","Yara","Inaya","Merjema","Matias","Aaliyah","Caroline","Mariama","Alessio","Fatoumata"];
+const MODES = {
+  trennen:{ico:"✂️",t:"Satzglieder trennen",d:"Setze die Striche zwischen die Satzglieder."},
+  subjekt:{ico:"💙",t:"Subjekt finden",d:"Wer oder was? Tippe auf das Subjekt."},
+  praedikat:{ico:"❤️",t:"Prädikat finden",d:"Was tut jemand? Tippe auf das Prädikat."},
+  akkusativ:{ico:"💚",t:"Akkusativobjekt finden",d:"Wen oder was? Tippe auf das Akkusativobjekt."},
+  dativ:{ico:"🧡",t:"Dativobjekt finden",d:"Wem? Tippe auf das Dativobjekt."},
+  ort:{ico:"💜",t:"Ortsangabe finden",d:"Wo? Wohin? Tippe auf die Ortsangabe."},
+  zeit:{ico:"💛",t:"Zeitangabe finden",d:"Wann? Tippe auf die Zeitangabe."},
+  fragen:{ico:"🕵️",t:"Frage-Detektiv",d:"Mit welcher Frage findest du das Satzglied?"},
+  bestimmen:{ico:"🎨",t:"Alle bestimmen",d:"Male jedes Satzglied in der richtigen Farbe an."},
+  bauen:{ico:"🔄",t:"Satz-Baumeister",d:"Stelle den Satz um (Umstellprobe)."},
+  mix:{ico:"🎲",t:"Bunter Mix",d:"Alles gemischt – für Profis!"}
+};
+const ROUND = 10;
+const FIND = {subjekt:"S",praedikat:"P",akkusativ:"A",dativ:"D",ort:"O",zeit:"Z"};
+const KEY = "satzglieder-profi-ergebnisse";
+
+/* ---------- Hilfen ---------- */
+const $ = id => document.getElementById(id);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function txt(parts, i){ let t = parts[i][0]; if(i===0) t = cap(t); if(i===parts.length-1) t += "."; return t; }
+function sentenceText(parts){ return parts.map((p,i)=>txt(parts,i)).join(" "); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0,0); }
+function mkBlock(text, cls){ const b=document.createElement('span'); b.className='block'+(cls?' '+cls:''); b.textContent=text; return b; }
+function tag(el, text){ const t=document.createElement('span'); t.className='tag'; t.textContent=text; el.appendChild(t); }
+
+/* ---------- Einführung ---------- */
+let cur = 0; const SLIDES = 7;
+function startIntro(){ cur=0; renderSlide(); show('s-intro'); }
+function slide(d){ cur=Math.max(0,Math.min(SLIDES-1,cur+d)); renderSlide(); }
+function renderSlide(){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('active', +s.dataset.s===cur));
+  $('dots').innerHTML = Array.from({length:SLIDES},(_,i)=>`<span class="${i===cur?'on':''}"></span>`).join('');
+  $('prevBtn').style.visibility = cur===0?'hidden':'visible';
+  $('nextBtn').style.visibility = cur===SLIDES-1?'hidden':'visible';
+  if(cur===1) initFlip();
+  if(cur===2) demo('spBox','spBtns',FLIP,[['P','❓ Was tut Mia?'],['S','❓ Wer oder was liest?']]);
+  if(cur===3) demo('adBox','adBtns',AD,[['S','❓ Wer schenkt?'],['A','❓ Wen oder was schenkt Emir?'],['D','❓ Wem schenkt Emir eine Kerze?']]);
+  if(cur===4) demo('ozBox','ozBtns',OZ,[['Z','❓ Wann schwimmt Nolan?'],['O','❓ Wo schwimmt Nolan?']]);
+  if(cur===5) initQ();
+}
+
+// Umstellprobe mit Animation
+const FLIP = [["Mia","S"],["liest","P"],["am Abend","Z"],["ein Buch","A"]];
+const FLIP_ORDERS = [[0,1,2,3],[2,1,0,3],[3,1,0,2],[0,1,3,2]];
+let flipIdx = 0, flipEls = [];
+function initFlip(){
+  flipIdx = 0; const box=$('flipBox'); box.innerHTML='';
+  flipEls = FLIP.map(p=>{ const b=mkBlock('', p[1]==='P'?'P':''); box.appendChild(b); return b; });
+  labelFlip();
+}
+function labelFlip(){
+  const order = FLIP_ORDERS[flipIdx];
+  const parts = order.map(i=>FLIP[i]);
+  order.forEach((idx,pos)=>{ flipEls[idx].textContent = txt(parts,pos); if(FLIP[idx][1]==='P') tag(flipEls[idx],'2. Stelle'); });
+}
+function flipNext(){
+  const box=$('flipBox');
+  const first = flipEls.map(el=>el.getBoundingClientRect());
+  flipIdx = (flipIdx+1)%FLIP_ORDERS.length;
+  const order = FLIP_ORDERS[flipIdx];
+  labelFlip();
+  order.forEach(i=>box.appendChild(flipEls[i]));
+  flipEls.forEach((el,i)=>{
+    const b = el.getBoundingClientRect();
+    el.style.transition='none';
+    el.style.transform=`translate(${first[i].left-b.left}px,${first[i].top-b.top}px)`;
+  });
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    flipEls.forEach(el=>{ el.style.transition='transform .8s cubic-bezier(.5,0,.2,1)'; el.style.transform=''; });
+  }));
+}
+
+// Demo-Folien: Frage antippen -> Satzglied leuchtet
+const AD = [["Emir","S"],["schenkt","P"],["seiner Oma","D"],["eine Kerze","A"]];
+const OZ = [["am Montag","Z"],["schwimmt","P"],["Nolan","S"],["im Hallenbad","O"]];
+function demo(boxId, btnId, parts, qs){
+  const box=$(boxId); box.innerHTML='';
+  parts.forEach((p,i)=>{ const b=mkBlock(txt(parts,i)); b.dataset.r=p[1]; box.appendChild(b); });
+  const bb=$(btnId); bb.innerHTML='';
+  qs.forEach(([r,label])=>{
+    const b=document.createElement('button'); b.className='btn'; b.textContent=label;
+    b.style.borderBottom=`5px solid var(--${r})`;
+    b.onclick=()=>box.querySelectorAll('.block').forEach(el=>{
+      el.className='block'; el.querySelectorAll('.tag').forEach(t=>t.remove());
+      if(el.dataset.r===r){ el.classList.add(r); tag(el, ROLES[r].n); } else el.classList.add('dim');
+    });
+    bb.appendChild(b);
+  });
+}
+
+// Frag nach!
+const QS = [["am Samstag","Z"],["schenkt","P"],["Emir","S"],["seiner Oma","D"],["im Garten","O"],["eine Blume","A"]];
+function initQ(){
+  const box=$('qBox'); box.innerHTML='';
+  QS.forEach((p,i)=>{ const b=mkBlock(txt(QS,i)); b.dataset.r=p[1]; box.appendChild(b); });
+  $('qBtns').innerHTML='';
+  ["S","P","A","D","O","Z"].forEach(r=>{
+    const b=document.createElement('button'); b.className='btn'; b.textContent=ROLES[r].q;
+    b.style.borderBottom=`5px solid var(--${r})`;
+    b.onclick=()=>{
+      box.querySelectorAll('.block').forEach(el=>{
+        el.className='block'; el.querySelectorAll('.tag').forEach(t=>t.remove());
+        if(el.dataset.r===r){ el.classList.add(r); tag(el, ROLES[r].n); } else el.classList.add('dim');
+      });
+      const part = QS.find(p=>p[1]===r)[0];
+      $('qInfo').innerHTML = `${ROLES[r].q} → <span style="color:var(--${r})">${cap(part)}</span> = ${ROLES[r].n}`;
+    };
+    $('qBtns').appendChild(b);
+  });
+  $('qInfo').textContent='';
+}
+
+/* ---------- Name & Menü ---------- */
+const state = {name:"", mode:"", q:0, pts:0, list:[], cur:null};
+function buildNames(){
+  const g=$('nameGrid'); g.innerHTML='';
+  [...NAMES,"Gast"].forEach(n=>{
+    const b=document.createElement('button'); b.className='btn'; b.textContent=n;
+    b.onclick=()=>{ state.name=n; $('menuName').textContent='👤 '+n; show('s-menu'); };
+    g.appendChild(b);
+  });
+  const m=$('modeGrid'); m.innerHTML='';
+  Object.entries(MODES).forEach(([k,v])=>{
+    const b=document.createElement('button'); b.className='tile';
+    b.innerHTML=`<div class="ico">${v.ico}</div><div class="t">${v.t}</div><div class="d">${v.d}</div>`;
+    b.onclick=()=>startGame(k);
+    m.appendChild(b);
+  });
+}
+
+/* ---------- Spiel ---------- */
+function startGame(mode){
+  state.mode=mode; state.q=0; state.pts=0;
+  const need = FIND[mode];
+  const base = need ? SENT.filter(s=>s.some(p=>p[1]===need)) : SENT;
+  let pool = shuffle(base);
+  while(pool.length<ROUND) pool = pool.concat(shuffle(base));
+  state.list = pool.slice(0,ROUND).map(s=>{
+    if(mode!=='mix') return {s, kind:mode};
+    const ok = Object.keys(MODES).filter(k=>k!=='mix' && (!FIND[k] || s.some(p=>p[1]===FIND[k])));
+    return {s, kind:pick(ok)};
+  });
+  $('score').textContent='⭐ 0';
+  show('s-game'); nextQuestion();
+}
+function nextQuestion(){
+  if(state.q>=ROUND) return finish();
+  const item = state.list[state.q];
+  $('prog').style.width = (state.q/ROUND*100)+'%';
+  $('fb').textContent=''; $('fb').className='feedback';
+  $('nextQ').style.display='none';
+  $('checkBtn').style.display='none';
+  $('modeLabel').textContent = `${MODES[item.kind].ico} ${MODES[item.kind].t} · Aufgabe ${state.q+1} von ${ROUND}`;
+  $('stage').innerHTML='';
+  if(FIND[item.kind]) return qFind(item);
+  ({trennen:qTrennen, fragen:qFragen, bestimmen:qBestimmen, bauen:qBauen})[item.kind](item);
+}
+function result(ok, msg){
+  if(ok){ state.pts++; $('score').textContent='⭐ '+state.pts; }
+  $('fb').className='feedback '+(ok?'ok':'no');
+  $('fb').innerHTML = (ok? pick(["Super! 🎉","Richtig! ⭐","Toll gemacht! 👏","Prima! 🌟","Genau! 💪"]) : "Leider falsch. 🙈") + (msg?'<br><span style="font-size:1.15rem;color:var(--ink)">'+msg+'</span>':'');
+  $('checkBtn').style.display='none';
+  $('nextQ').style.display='';
+  $('nextQ').onclick=()=>{ state.q++; nextQuestion(); };
+}
+function coloredSentence(parts, withTags){
+  const box=document.createElement('div'); box.className='sentence';
+  parts.forEach((p,i)=>{ const b=mkBlock(txt(parts,i), p[1]); if(withTags) tag(b, ROLES[p[1]].n); box.appendChild(b); });
+  return box;
+}
+
+// 1) Trennen
+function qTrennen(item){
+  const parts=item.s;
+  $('task').innerHTML='Tippe zwischen die Wörter und setze <b>Striche</b> zwischen die Satzglieder. ✂️';
+  const words=[], bounds=new Set();
+  parts.forEach((p,pi)=>{ const w=txt(parts,pi).split(' '); words.push(...w); if(pi<parts.length-1) bounds.add(words.length-1); });
+  const box=document.createElement('div'); box.className='words';
+  const gaps=[];
+  words.forEach((w,i)=>{
+    const s=document.createElement('span'); s.className='word'; s.textContent=w; box.appendChild(s);
+    if(i<words.length-1){ const g=document.createElement('span'); g.className='gap'; g.dataset.i=i; g.onclick=()=>g.classList.toggle('on'); box.appendChild(g); gaps.push(g); }
+  });
+  $('stage').appendChild(box);
+  const c=$('checkBtn'); c.style.display='';
+  c.onclick=()=>{
+    let ok=true;
+    gaps.forEach(g=>{
+      const i=+g.dataset.i, on=g.classList.contains('on'), should=bounds.has(i);
+      g.onclick=null;
+      if(on!==should){ ok=false; g.classList.remove('on'); g.classList.add(should?'missed':'extra'); }
+    });
+    $('stage').appendChild(coloredSentence(parts,false));
+    result(ok, ok?'':'So sind die Satzglieder richtig getrennt:');
+  };
+}
+
+// 2) + 3) Subjekt / Prädikat finden
+function qFind(item){
+  const parts=item.s, r = FIND[item.kind];
+  const art = (r==='O'||r==='Z') ? 'die' : 'das';
+  $('task').innerHTML = `Tippe auf ${art} <b style="color:var(--${r})">${ROLES[r].n}</b>. <span class="qbadge">${ROLES[r].q}</span>`;
+  const box=document.createElement('div'); box.className='sentence';
+  const els = parts.map((p,i)=>{ const b=mkBlock(txt(parts,i)); box.appendChild(b); return b; });
+  let done=false;
+  els.forEach((b,i)=>b.onclick=()=>{
+    if(done) return; done=true;
+    const ci = parts.findIndex(p=>p[1]===r);
+    els[ci].classList.add(r); tag(els[ci], ROLES[r].n);
+    if(i===ci) result(true);
+    else { b.classList.add('wrong'); result(false, `${cap(art)} ${ROLES[r].n} ist: <b>${cap(parts[ci][0])}</b>`); }
+  });
+  $('stage').appendChild(box);
+}
+
+// 4) Frage-Detektiv
+function qFragen(item){
+  const parts=item.s;
+  const r = pick([...new Set(parts.map(p=>p[1]))]);
+  const ti = parts.findIndex(p=>p[1]===r);
+  $('task').innerHTML='Mit welcher <b>Frage</b> findest du das markierte Satzglied? 🕵️';
+  const box=document.createElement('div'); box.className='sentence';
+  parts.forEach((p,i)=>{ const b=mkBlock(txt(parts,i)); if(i===ti) b.classList.add('hint'); else b.classList.add('dim'); box.appendChild(b); });
+  $('stage').appendChild(box);
+  const opts = shuffle([r, ...shuffle(Object.keys(ROLES).filter(k=>k!==r)).slice(0,3)]);
+  const og=document.createElement('div'); og.className='options';
+  const btns = opts.map(o=>{
+    const b=document.createElement('button'); b.className='btn'; b.textContent=ROLES[o].q;
+    b.onclick=()=>{
+      btns.forEach(x=>x.disabled=true);
+      btns[opts.indexOf(r)].classList.add('right'); btns[opts.indexOf(r)].disabled=false;
+      const blk = box.children[ti]; blk.classList.remove('hint'); blk.classList.add(r); tag(blk, ROLES[r].n);
+      if(o===r) result(true, `${ROLES[r].q} → ${ROLES[r].n}`);
+      else { b.classList.add('bad'); b.disabled=false; result(false, `Richtig ist: <b>${ROLES[r].q}</b> → ${ROLES[r].n}`); }
+    };
+    og.appendChild(b); return b;
+  });
+  $('stage').appendChild(og);
+}
+
+// Alle Satzglieder bestimmen
+function qBestimmen(item){
+  const parts=item.s;
+  $('task').innerHTML='Tippe auf ein Satzglied und dann auf die passende <b>Farbe</b>. 🎨';
+  const box=document.createElement('div'); box.className='sentence';
+  const choice = parts.map(()=>null); let sel=0;
+  const els = parts.map((p,i)=>{ const b=mkBlock(txt(parts,i)); b.onclick=()=>{ sel=i; paint(); }; box.appendChild(b); return b; });
+  const og=document.createElement('div'); og.className='qbtns';
+  const roleBtns = Object.keys(ROLES).map(r=>{
+    const b=document.createElement('button'); b.className='btn small';
+    b.style.background=`var(--${r})`; b.style.color='#fff';
+    b.innerHTML=`${ROLES[r].n}<br><span style="font-weight:400">${ROLES[r].q}</span>`;
+    b.onclick=()=>{ choice[sel]=r; const nx=choice.findIndex(c=>c===null); if(nx>=0) sel=nx; paint(); };
+    og.appendChild(b); return b;
+  });
+  function paint(){
+    els.forEach((b,i)=>{
+      b.className='block'+(choice[i]?' '+choice[i]:'')+(i===sel?' hint':'');
+      b.querySelectorAll('.tag').forEach(t=>t.remove());
+      if(choice[i]) tag(b, ROLES[choice[i]].n);
+    });
+    $('checkBtn').style.display = choice.every(c=>c) ? '' : 'none';
+  }
+  $('stage').appendChild(box); $('stage').appendChild(og);
+  paint();
+  $('checkBtn').onclick=()=>{
+    let ok=true;
+    els.forEach((b,i)=>{ b.onclick=null; b.classList.remove('hint'); const t=b.querySelector('.tag'); if(choice[i]!==parts[i][1]){ ok=false; b.classList.add('dim'); if(t) t.textContent='❌ '+t.textContent; } else if(t) t.textContent='✅ '+t.textContent; });
+    roleBtns.forEach(b=>b.disabled=true);
+    if(!ok){ og.remove(); $('stage').appendChild(coloredSentence(parts,true)); }
+    result(ok, ok?'Alle Satzglieder richtig bestimmt!':'So ist es richtig:');
+  };
+}
+
+// 5) Satz-Baumeister (Umstellprobe)
+function qBauen(item){
+  let parts=item.s;
+  if(parts.length<3) parts = pick(SENT.filter(s=>s.length>=3)), item.s=parts;
+  const cand = parts.map((p,i)=>i).filter(i=>parts[i][1]!=='P' && i!==0);
+  const si = pick(cand);
+  $('task').innerHTML = `Stelle den Satz um! 🔄<br><span class="muted" style="font-size:1.15rem">${sentenceText(parts)}</span>`;
+  const slot=document.createElement('div'); slot.className='slot';
+  const pool=document.createElement('div'); pool.className='pool';
+  $('stage').appendChild(slot); $('stage').appendChild(pool);
+  const placed=[si];
+  const rest = shuffle(parts.map((p,i)=>i).filter(i=>i!==si));
+  const c=$('checkBtn');
+  function render(){
+    slot.innerHTML=''; pool.innerHTML='';
+    const shown = placed.map(i=>parts[i]);
+    placed.forEach((i,pos)=>{
+      let t = parts[i][0]; if(pos===0) t=cap(t);
+      const b=mkBlock(t + (pos===parts.length-1?'.':''));
+      if(pos===0){ b.style.borderColor='#f2b200'; b.style.cursor='default'; tag(b,'Beginne so'); }
+      else b.onclick=()=>{ placed.splice(pos,1); render(); };
+      slot.appendChild(b);
+    });
+    rest.filter(i=>!placed.includes(i)).forEach(i=>{
+      const b=mkBlock(parts[i][0]); b.onclick=()=>{ placed.push(i); render(); };
+      pool.appendChild(b);
+    });
+    c.style.display = placed.length===parts.length ? '' : 'none';
+  }
+  render();
+  c.onclick=()=>{
+    const ok = parts[placed[1]][1]==='P';
+    slot.querySelectorAll('.block').forEach((b,pos)=>{ b.onclick=null; b.classList.add(parts[placed[pos]][1]); });
+    if(ok) result(true, 'Das Prädikat steht an 2. Stelle. 👍');
+    else {
+      const sol=[si, parts.findIndex(p=>p[1]==='P'), ...parts.map((p,i)=>i).filter(i=>i!==si && parts[i][1]!=='P')];
+      const sp = sol.map(i=>parts[i]);
+      $('stage').appendChild(coloredSentence(sp,false));
+      result(false, 'Das Prädikat (Verb) muss an <b>2. Stelle</b> stehen. Zum Beispiel:');
+    }
+  };
+}
+
+/* ---------- Ende & Ergebnisse ---------- */
+function finish(){
+  $('prog').style.width='100%';
+  const p=state.pts;
+  const stars = p===ROUND?3 : p>=7?2 : p>=4?1 : 0;
+  $('endIco').textContent = ['💪','🙂','😃','🏆'][stars];
+  $('endName').textContent = (stars>=2?'Super, ':'Gut gemacht, ') + state.name + '!';
+  $('endStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  $('endPts').textContent = `${p} von ${ROUND} Punkten`;
+  const d=new Date();
+  const datum = d.toLocaleDateString('de-DE') + ' ' + d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  $('endInfo').textContent = `${MODES[state.mode].ico} ${MODES[state.mode].t} · ${datum}`;
+  try{
+    const all = JSON.parse(localStorage.getItem(KEY)||'[]');
+    all.push({name:state.name, thema:MODES[state.mode].t, pts:p, von:ROUND, datum});
+    localStorage.setItem(KEY, JSON.stringify(all));
+  }catch(e){}
+  show('s-end');
+}
+function openTeacher(){
+  let all=[]; try{ all = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){}
+  $('resTable').innerHTML = all.length
+    ? '<table><tr><th>Name</th><th>Thema</th><th>Punkte</th><th>Datum</th></tr>' +
+      all.slice().reverse().map(r=>`<tr><td>${r.name}</td><td>${r.thema}</td><td><b>${r.pts}/${r.von}</b></td><td>${r.datum}</td></tr>`).join('') + '</table>'
+    : '<p class="center muted">Noch keine Ergebnisse auf diesem Gerät.</p>';
+  show('s-teacher');
+}
+function clearResults(){
+  if(!confirm('Alle Ergebnisse auf diesem Gerät löschen?')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  openTeacher();
+}
+
+buildNames();
+</script>
+</body>
+</html>

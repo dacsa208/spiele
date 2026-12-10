@@ -6,6 +6,16 @@ window.SPIELE_EINSTELLUNGEN = {
 
   // Liste der Spiele für die Startseite
   spiele: [
+    { titel: "Präteritum-Profi", fach: "Deutsch", ordner: "praeteritum", symbol: "⏳",
+      text: "Regelmäßige Verben im Präteritum" },
+    { titel: "Grammatik K7", fach: "Deutsch", ordner: "grammatik-k7", symbol: "📘",
+      text: "Arbeitsmappe K7 – Nach der Schule" },
+    { titel: "Satzglieder-Profi", fach: "Deutsch", ordner: "satzglieder", symbol: "🧱",
+      text: "Subjekt, Prädikat, Objekte, Ort und Zeit" },
+    { titel: "Nullen-Profi", fach: "Mathe", ordner: "nullen-profi", symbol: "0️⃣",
+      text: "Multiplizieren mit 1000, 10 000 und großen Zahlen" },
+    { titel: "Zahlenstrahl – Nachbarzahlen", fach: "Mathe", ordner: "zahlenstrahl", symbol: "📏",
+      text: "Vorgänger und Nachfolger finden" },
     { titel: "Sachaufgaben-Profi", fach: "Mathe", ordner: "sachaufgaben", symbol: "🕵️‍♀️",
       text: "Sachaufgaben Schritt für Schritt lösen – mit Hilfen" }
   ]
