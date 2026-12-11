@@ -17,6 +17,8 @@ window.SPIELE_EINSTELLUNGEN = {
     { titel: "Zahlenstrahl – Nachbarzahlen", fach: "Mathe", ordner: "zahlenstrahl", symbol: "📏",
       text: "Vorgänger und Nachfolger finden" },
     { titel: "Sachaufgaben-Profi", fach: "Mathe", ordner: "sachaufgaben", symbol: "🕵️‍♀️",
-      text: "Sachaufgaben Schritt für Schritt lösen – mit Hilfen" }
+      text: "Sachaufgaben Schritt für Schritt lösen – mit Hilfen" },
+    { titel: "Les verbes en -ir", fach: "Français", ordner: "verbes-ir", symbol: "🌼",
+      text: "finir, choisir, remplir … – la fleur de conjugaison" }
   ]
 };

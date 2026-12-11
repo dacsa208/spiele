@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les verbes en -ir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
+<style>
+:root{--blue:#3d7be0;--dblue:#2457b3;--red:#e03b3b;--green:#2e9e5b;--violet:#8a4fd1;--yellow:#ffd84d;--ink:#2b2b3a;--soft:#6b6f80;--end:#e0518f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Andika',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#eef5ff,#f6efff);min-height:100vh;-webkit-user-select:none;user-select:none}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:2.6rem;margin:.2em 0;text-align:center}
+h2{font-size:1.8rem;margin:.2em 0 .4em;text-align:center}
+p{font-size:1.25rem;line-height:1.5;margin:.4em 0}
+.center{text-align:center}.muted{color:var(--soft)}.spacer{flex:1}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(40,60,120,.10);margin:8px 0}
+.btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:16px;padding:13px 22px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.blue{background:var(--blue);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
+.btn.yellow{background:var(--yellow)}.btn.small{font-size:1rem;padding:8px 13px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.btn.right{background:var(--green);color:#fff}
+.btn.bad{background:var(--red);color:#fff;animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.progress{flex:1;height:16px;background:#dfe6f3;border-radius:10px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green),#7fd18f);width:0;transition:width .4s}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:1.05rem}
+.end{color:var(--end);font-weight:700}
+.rad{color:var(--dblue);font-weight:700}
+
+/* Fleur */
+.flower{position:relative;width:330px;height:330px;margin:10px auto}
+.petal{position:absolute;width:120px;height:120px;border-radius:50%;background:#fff;border:3px solid var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.15rem;font-weight:700;cursor:pointer;transition:background .25s,transform .25s;text-align:center;line-height:1.15}
+.petal small{color:var(--end);font-size:1.05rem}
+.petal.on{background:#ffe3ef;transform:scale(1.08)}
+.heart{position:absolute;left:105px;top:105px;width:120px;height:120px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;text-align:center}
+.flowerOut{font-size:1.9rem;text-align:center;min-height:52px;font-weight:700}
+
+/* Spiel */
+.task{font-size:1.4rem;text-align:center;font-weight:700;margin:4px 0 10px}
+.big{font-size:2.3rem;text-align:center;font-weight:700;margin:12px 0}
+.huge{font-size:4.6rem;text-align:center;line-height:1}
+.blank{display:inline-block;min-width:150px;border-bottom:4px solid var(--blue);color:var(--blue)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:760px;margin:8px auto}
+.options .btn{font-size:1.45rem;padding:16px}
+.feedback{min-height:34px;text-align:center;font-size:1.3rem;font-weight:700;margin-top:6px}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.tip{background:#fff7d1;border-left:7px solid var(--yellow);border-radius:12px;padding:10px 14px;font-size:1.2rem;margin:8px auto;max-width:700px;display:none}
+.tip.show{display:block;animation:pop .3s}
+.answer{font:inherit;font-size:1.9rem;padding:10px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center;width:min(360px,90%);display:block;margin:8px auto}
+.tbl{font-size:1.45rem;line-height:1.75;margin:6px auto;display:table}
+.tbl div{display:table-row}.tbl span{display:table-cell;padding-right:14px}
+
+/* Menüs */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:10px}
+.tile{background:#fff;border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:center;border:none;font:inherit;color:var(--ink)}
+.tile:active{transform:translateY(3px)}
+.tile .ico{font-size:2.4rem}.tile .t{font-size:1.3rem;font-weight:700;margin-top:4px}.tile .d{font-size:1rem;color:var(--soft);margin-top:4px}
+.slide{display:none;animation:pop .35s}.slide.active{display:block}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:12px;height:12px;border-radius:50%;background:#cfd8ea}.dots span.on{background:var(--end)}
+.merke{border-left:8px solid var(--end);background:#fff2f7;border-radius:14px;padding:12px 16px;font-size:1.25rem;margin:10px 0}
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.verbs button{font:inherit;background:#f3f6fc;border:none;border-radius:18px;padding:12px;cursor:pointer;font-size:1.25rem;font-weight:700}
+.verbs .e{font-size:2.4rem;display:block}
+.stars{font-size:3.2rem;text-align:center;letter-spacing:6px}
+table{width:100%;border-collapse:collapse;font-size:1.05rem}th,td{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}th{background:#f3f6fb}
+@media (max-width:600px){h1{font-size:2rem}.flower{transform:scale(.85);margin:-20px auto}.big{font-size:1.8rem}}
+</style>
+</head>
+<body>
+
+<!-- DÉPART -->
+<section id="s-start" class="screen active">
+  <div class="spacer"></div>
+  <div class="huge">🌼</div>
+  <h1>Les verbes en <span class="end">-ir</span></h1>
+  <p class="center muted">finir · choisir · remplir · salir · applaudir · rougir</p>
+  <div class="row" style="margin-top:22px">
+    <button class="btn blue" onclick="startIntro()">📖 Introduction</button>
+    <button class="btn red" onclick="show('s-name')">🎮 Jouer</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="row"><button class="btn small" onclick="openTeacher()">👩‍🏫 Résultats sur cet appareil</button></div>
+</section>
+
+<!-- INTRODUCTION -->
+<section id="s-intro" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><div class="dots" id="dots"></div><div class="spacer"></div></div>
+
+  <div class="slide card" data-s="0">
+    <h2>🌼 Les verbes comme <span class="end">finir</span></h2>
+    <p>Beaucoup de verbes se terminent par <b class="end">-ir</b>. Aujourd'hui, on apprend ceux qui se conjuguent comme <b>finir</b>.</p>
+    <p class="center">Touche un verbe pour l'écouter :</p>
+    <div class="verbs" id="verbList"></div>
+  </div>
+
+  <div class="slide card" data-s="1">
+    <h2>✂️ Le radical et la terminaison</h2>
+    <p class="center">On enlève <b class="end">-ir</b>. Il reste le <b class="rad">radical</b>.</p>
+    <div class="big"><span class="rad">fin</span><span class="end">ir</span> → <span class="rad">fin</span> + terminaison</div>
+    <div class="big"><span class="rad">chois</span><span class="end">ir</span> → <span class="rad">chois</span> + terminaison</div>
+    <div class="big"><span class="rad">rempl</span><span class="end">ir</span> → <span class="rad">rempl</span> + terminaison</div>
+  </div>
+
+  <div class="slide card" data-s="2">
+    <h2>🌸 La fleur de conjugaison</h2>
+    <p class="center">Touche un pétale pour voir la forme du verbe.</p>
+    <div class="row"><select id="flowerVerb" class="btn" onchange="flowerShow(-1)" style="font-size:1.2rem"></select></div>
+    <div class="flower" id="flowerDemo"></div>
+    <div class="flowerOut" id="flowerOut"></div>
+  </div>
+
+  <div class="slide card" data-s="3">
+    <h2>🐍 Attention au petit serpent « iss » !</h2>
+    <div class="tbl" id="finirTbl"></div>
+    <div class="merke">Avec <b>nous</b>, <b>vous</b> et <b>ils / elles</b>, il y a toujours <b class="end">iss</b> au milieu :<br>
+      nous fin<b class="end">issons</b> · vous fin<b class="end">issez</b> · ils fin<b class="end">issent</b><br>N'oublie pas les <b>deux s</b> !</div>
+  </div>
+
+  <div class="slide card" data-s="4">
+    <h2>📌 À retenir</h2>
+    <div class="merke">
+      je … <b class="end">-is</b> &nbsp; · &nbsp; tu … <b class="end">-is</b> &nbsp; · &nbsp; il / elle … <b class="end">-it</b><br>
+      nous … <b class="end">-issons</b> &nbsp; · &nbsp; vous … <b class="end">-issez</b> &nbsp; · &nbsp; ils / elles … <b class="end">-issent</b>
+    </div>
+    <p class="center">Dans le jeu, tu peux toujours demander de l'aide : 🔊 écouter · 💡 indice · 🌼 fleur.</p>
+    <div class="row"><button class="btn red" onclick="show('s-name')">🎮 C'est parti !</button></div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="prevBtn" onclick="slide(-1)">⬅️ Retour</button>
+    <button class="btn blue" id="nextBtn" onclick="slide(1)">Suivant ➡️</button>
+  </div>
+</section>
+
+<!-- PRÉNOM -->
+<section id="s-name" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
+  <h2>Comment tu t'appelles ? 👋</h2>
+  <div class="card center" style="max-width:520px;margin:10px auto">
+    <input id="nameInput" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Ton prénom"
+      style="font:inherit;font-size:1.8rem;width:100%;padding:12px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="takeName()">Continuer ➡️</button></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="s-menu" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-name')">⬅️</button><div class="spacer"></div><span class="pill" id="menuName"></span></div>
+  <h2>Choisis un jeu</h2>
+  <div class="grid" id="modeGrid"></div>
+</section>
+
+<!-- JEU -->
+<section id="s-game" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="if(confirm('Arrêter le jeu ?'))show('s-menu')">✖</button>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="pill" id="score">⭐ 0</span>
+  </div>
+  <div class="card" style="flex:1">
+    <div class="center muted" id="modeLabel"></div>
+    <div class="task" id="task"></div>
+    <div id="stage"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn small" onclick="readAloud()">🔊 Écouter</button>
+      <button class="btn small yellow" onclick="showTip()">💡 Indice</button>
+      <button class="btn small" onclick="showFlowerTip()">🌼 Fleur</button>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="row" id="actions"></div>
+  </div>
+</section>
+
+<!-- FIN -->
+<section id="s-end" class="screen">
+  <div class="spacer"></div>
+  <div class="card center">
+    <div class="huge" id="endIco">🏆</div>
+    <h2 id="endName"></h2>
+    <div class="stars" id="endStars"></div>
+    <p style="font-size:1.9rem;font-weight:700;margin:0" id="endPts"></p>
+    <p class="muted" id="endInfo"></p>
+    <p id="endSent" style="font-size:1.15rem;font-weight:700"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" onclick="startGame(state.mode)">🔁 Rejouer</button>
+      <button class="btn blue" onclick="show('s-menu')">📚 Autre jeu</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- ENSEIGNANTE -->
+<section id="s-teacher" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><button class="btn small" onclick="clearResults()">🗑 Tout effacer</button></div>
+  <h2>👩‍🏫 Résultats sur cet appareil</h2>
+  <p class="center muted">Tous les résultats de tous les iPads sont dans ton tableau Google.</p>
+  <div class="card" id="resTable"></div>
+</section>
+
+<script>
+/* ============ Données ============ */
+const VERBS=[
+ {v:"finir",e:"🏁",img:"🧩✅",ph:"On a terminé le puzzle."},
+ {v:"choisir",e:"🤔",img:"🍦🍨🤔",ph:"Laquelle je prends ?"},
+ {v:"remplir",e:"🥤",img:"🚰💧🥤",ph:"L'eau coule dans la gourde."},
+ {v:"salir",e:"👕",img:"👖🟫💦",ph:"Oh non, de la boue partout !"},
+ {v:"applaudir",e:"👏",img:"⚽🥅👏",ph:"Bravo pour le but !"},
+ {v:"rougir",e:"😊",img:"💐😳",ph:"Il offre des fleurs et devient tout rouge."},
+ {v:"grandir",e:"🌱",img:"🌱📏🌳",ph:"La plante devient grande."}
+];
+const PRON=["je","tu","il / elle","nous","vous","ils / elles"];
+const PRON_SHORT=["je","tu","il","nous","vous","ils"];
+const ENDS=["is","is","it","issons","issez","issent"];
+const rad=v=>v.slice(0,-2);
+const form=(v,p)=>rad(v)+ENDS[p];
+const withPron=(v,p)=>(p===0?"je ":PRON_SHORT[p]+" ")+form(v,p);
+// Phrases : s = sujet, p = personne (0–5), v = verbe, r = reste
+const SENT=[
+ {s:"Je",p:0,v:"finir",r:"mes devoirs."},{s:"Tu",p:1,v:"remplir",r:"ta gourde avant d'aller chez les scouts."},
+ {s:"Il",p:2,v:"choisir",r:"une boule de glace à la vanille."},{s:"Nous",p:3,v:"applaudir",r:"le joueur qui marque un but."},
+ {s:"Vous",p:4,v:"salir",r:"vos vêtements."},{s:"Elles",p:5,v:"rougir",r:"quand elles parlent devant la classe."},
+ {s:"Noah",p:2,v:"rougir",r:"quand il donne des fleurs à Caroline."},{s:"Je",p:0,v:"choisir",r:"une couleur."},
+ {s:"Tu",p:1,v:"finir",r:"ton puzzle."},{s:"Mia",p:2,v:"remplir",r:"un gobelet avec de l'eau."},
+ {s:"Nous",p:3,v:"finir",r:"le repas."},{s:"Vous",p:4,v:"choisir",r:"un livre à la bibliothèque."},
+ {s:"Les enfants",p:5,v:"applaudir",r:"le clown."},{s:"Je",p:0,v:"salir",r:"mon pantalon."},
+ {s:"Tu",p:1,v:"applaudir",r:"les danseurs."},{s:"Nous",p:3,v:"remplir",r:"le verre."},
+ {s:"Vous",p:4,v:"rougir",r:"de joie."},{s:"Les copains",p:5,v:"finir",r:"le jeu."},
+ {s:"Emir",p:2,v:"salir",r:"ses chaussures dans la boue."},{s:"Je",p:0,v:"grandir",r:"très vite."},
+ {s:"Nous",p:3,v:"choisir",r:"un dessert."},{s:"Ils",p:5,v:"remplir",r:"leurs gourdes."},
+ {s:"Elle",p:2,v:"finir",r:"son dessin."},{s:"Vous",p:4,v:"applaudir",r:"très fort."}
+];
+const MODES={
+ fleur:{ico:"🌸",t:"La fleur",d:"Choisis la bonne terminaison."},
+ pronom:{ico:"🔍",t:"Le bon pronom",d:"Qui fait l'action ?"},
+ ecris:{ico:"✏️",t:"J'écris le verbe",d:"Complète la phrase."},
+ images:{ico:"🖼️",t:"Images et verbes",d:"Quel verbe va avec l'image ?"},
+ vraifaux:{ico:"✅",t:"Vrai ou faux ?",d:"Attention au petit serpent « iss » !"},
+ mix:{ico:"🎲",t:"Grand mélange",d:"Un peu de tout !"}
+};
+const ROUND=10, KEY="verbes-ir-resultats";
+
+/* ============ Outils ============ */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function colored(v,p){return `<span class="rad">${rad(v)}</span><span class="end">${ENDS[p]}</span>`;}
+function flowerHTML(v,onPetal){
+  const pos=[[105,0],[210,60],[210,165],[105,210],[0,165],[0,60]];
+  return pos.map(([x,y],i)=>`<div class="petal" data-i="${i}" style="left:${x}px;top:${y}px" ${onPetal?`onclick="${onPetal}(${i})"`:''}>${PRON[i]}<small>-${ENDS[i]}</small></div>`).join('')+
+    `<div class="heart">${v}</div>`;
+}
+
+/* ============ Introduction ============ */
+let cur=0;const SLIDES=5;
+function startIntro(){cur=0;renderSlide();show('s-intro');}
+function slide(d){cur=Math.max(0,Math.min(SLIDES-1,cur+d));renderSlide();}
+function renderSlide(){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('active',+s.dataset.s===cur));
+  $('dots').innerHTML=Array.from({length:SLIDES},(_,i)=>`<span class="${i===cur?'on':''}"></span>`).join('');
+  $('prevBtn').style.visibility=cur===0?'hidden':'visible';
+  $('nextBtn').style.visibility=cur===SLIDES-1?'hidden':'visible';
+  if(cur===0)$('verbList').innerHTML=VERBS.map(o=>`<button onclick="speak('${o.v}')"><span class="e">${o.e}</span>${o.v.slice(0,-2)}<span class="end">ir</span></button>`).join('');
+  if(cur===2){$('flowerVerb').innerHTML=VERBS.map(o=>`<option>${o.v}</option>`).join('');flowerShow(-1);}
+  if(cur===3)$('finirTbl').innerHTML=[0,1,2,3,4,5].map(p=>`<div><span>${PRON[p]}</span><span>${colored('finir',p)}</span></div>`).join('');
+}
+function flowerShow(i){
+  const v=$('flowerVerb').value||'finir';
+  $('flowerDemo').innerHTML=flowerHTML(v,'flowerShow');
+  if(i>=0){$('flowerDemo').querySelector(`[data-i="${i}"]`).classList.add('on');
+    $('flowerOut').innerHTML=(i===0?'je ':PRON[i]+' ')+colored(v,i);speak(withPron(v,i));}
+  else $('flowerOut').innerHTML='';
+}
+
+/* ============ Prénom & menu ============ */
+const state={name:"",mode:"",q:0,pts:0,list:[],cur:null,tries:0};
+function takeName(){
+  const n=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(n.length<2){$('nameInput').style.borderColor='var(--red)';$('nameInput').focus();return;}
+  state.name=cap(n);$('nameInput').style.borderColor='';$('menuName').textContent='👤 '+state.name;show('s-menu');
+}
+function buildMenu(){
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')takeName();});
+  $('modeGrid').innerHTML='';
+  Object.entries(MODES).forEach(([k,o])=>{const b=document.createElement('button');b.className='tile';
+    b.innerHTML=`<div class="ico">${o.ico}</div><div class="t">${o.t}</div><div class="d">${o.d}</div>`;b.onclick=()=>startGame(k);$('modeGrid').appendChild(b);});
+}
+
+/* ============ Questions ============ */
+function makeQ(kind){
+  if(kind==='fleur'){const v=pick(VERBS).v,p=Math.floor(Math.random()*6);return{kind,v,p,say:withPron(v,p)};}
+  if(kind==='pronom'){const v=pick(VERBS).v,p=Math.floor(Math.random()*6);return{kind,v,p,say:form(v,p)};}
+  if(kind==='ecris'){const s=pick(SENT);return{kind,...s,ans:form(s.v,s.p),say:`${s.s} ${form(s.v,s.p)} ${s.r}`};}
+  if(kind==='images'){const o=pick(VERBS);return{kind,v:o.v,o,say:o.ph};}
+  if(kind==='vraifaux'){
+    const v=pick(VERBS).v,p=Math.floor(Math.random()*6),good=Math.random()<.5;
+    let f=form(v,p);
+    if(!good){const r=rad(v),wrong={0:[r+'it',r+'i'],1:[r+'it',r+'ir'],2:[r+'is',r+'i'],3:[r+'isons',r+'ons',r+'issez'],4:[r+'isez',r+'ez',r+'issons'],5:[r+'isent',r+'ent',r+'issons']};f=pick(wrong[p]);}
+    return{kind,v,p,good,f,say:(p===0?'je ':PRON_SHORT[p]+' ')+f};
+  }
+}
+function startGame(mode){
+  state.mode=mode;state.q=0;state.pts=0;
+  const kinds=['fleur','pronom','ecris','images','vraifaux'];
+  const seen=new Set();state.list=[];
+  while(state.list.length<ROUND){const q=makeQ(mode==='mix'?pick(kinds):mode);const key=JSON.stringify([q.kind,q.v,q.p,q.s,q.r]);
+    if(seen.has(key)&&seen.size<30)continue;seen.add(key);state.list.push(q);}
+  $('score').textContent='⭐ 0';show('s-game');nextQ();
+}
+function nextQ(){
+  if(state.q>=ROUND)return finish();
+  const q=state.list[state.q];state.cur=q;state.tries=0;
+  $('prog').style.width=(state.q/ROUND*100)+'%';
+  $('modeLabel').textContent=`${MODES[q.kind].ico} ${MODES[q.kind].t} · question ${state.q+1} sur ${ROUND}`;
+  $('stage').innerHTML='';$('actions').innerHTML='';$('fb').textContent='';$('fb').className='feedback';$('tip').classList.remove('show');
+  ({fleur:qFleur,pronom:qPronom,ecris:qEcris,images:qImages,vraifaux:qVraiFaux})[q.kind](q);
+}
+function praise(){return pick(["Bravo ! 🎉","Super ! ⭐","Très bien ! 👏","Excellent ! 🌟","Génial ! 💪"]);}
+function ok(msg){if(state.tries===0){state.pts++;$('score').textContent='⭐ '+state.pts;}
+  $('fb').className='feedback ok';$('fb').innerHTML=praise()+(msg?`<br><span style="font-size:1.15rem;color:var(--ink)">${msg}</span>`:'');nextBtn();}
+function wrong(msg,reveal){state.tries++;
+  if(state.tries===1){$('fb').className='feedback no';$('fb').textContent='Pas encore… Essaie encore une fois ! 🔁';showTip();return false;}
+  $('fb').className='feedback no';$('fb').innerHTML='La bonne réponse : '+msg;reveal&&reveal();nextBtn();return true;}
+function nextBtn(){$('actions').innerHTML='';const b=document.createElement('button');b.className='btn blue';
+  b.textContent=state.q<ROUND-1?'Suivant ➡️':'Résultat 🏆';b.onclick=()=>{state.q++;nextQ();};$('actions').appendChild(b);}
+function tipText(){const q=state.cur;
+  if(q.kind==='images')return'💡 Regarde bien l\'image et lis la petite phrase. Que fait la personne ?';
+  if(q.kind==='pronom')return`💡 Regarde la fin du verbe : <b class="end">-${ENDS[q.p]}</b>. Avec quel pronom va cette terminaison ? Regarde la 🌼 fleur.`;
+  if(q.kind==='vraifaux')return`💡 Avec <b>${PRON[q.p]}</b>, la terminaison est <b class="end">-${ENDS[q.p]}</b>.`;
+  return`💡 Le radical de <b>${q.v}</b> est <b class="rad">${rad(q.v)}</b>. Avec <b>${PRON[q.p]}</b>, on ajoute <b class="end">-${ENDS[q.p]}</b>.`;}
+function showTip(){$('tip').innerHTML=tipText();$('tip').classList.add('show');}
+function showFlowerTip(){const v=state.cur.v||'finir';$('tip').innerHTML=`<div class="flower" style="margin:0 auto">${flowerHTML(v)}</div>`;$('tip').classList.add('show');}
+function readAloud(){speak(state.cur.kind==='ecris'?`${state.cur.s} … ${state.cur.r}. Verbe ${state.cur.v}.`:state.cur.kind==='vraifaux'?state.cur.say:state.cur.kind==='images'?state.cur.o.ph:state.cur.kind==='pronom'?state.cur.v:state.cur.v);}
+function optionGrid(opts,correct,onRight,reveal){
+  const og=document.createElement('div');og.className='options';let locked=false;
+  const btns=opts.map(o=>{const b=document.createElement('button');b.className='btn';b.innerHTML=o.label;
+    b.onclick=()=>{if(locked)return;
+      if(o.val===correct){locked=true;b.classList.add('right');onRight();}
+      else{b.classList.add('bad');b.disabled=true;if(wrong(reveal.msg,()=>{btns.find(x=>x.dataset.v===String(correct)).classList.add('right');}))locked=true;}};
+    b.dataset.v=String(o.val);og.appendChild(b);return b;});
+  $('stage').appendChild(og);
+}
+
+// 1) La fleur : choisir la terminaison
+function qFleur(q){
+  $('task').innerHTML='Choisis la bonne <b class="end">terminaison</b>.';
+  $('stage').innerHTML=`<div class="big">${q.p===0?'je':PRON[q.p]} <span class="rad">${rad(q.v)}</span><span class="blank" id="bl">&nbsp;?&nbsp;</span> <span class="muted" style="font-size:1.2rem">(${q.v})</span></div>`;
+  const ends=['is','it','issons','issez','issent','ir'];
+  optionGrid(shuffle(ends).map(e=>({label:'-'+e,val:e})),ENDS[q.p],
+    ()=>{$('bl').innerHTML=`<span class="end">${ENDS[q.p]}</span>`;speak(q.say);ok();},
+    {msg:`<b>${withPron(q.v,q.p)}</b>`});
+}
+// 2) Le bon pronom
+function qPronom(q){
+  $('task').innerHTML='Quel <b>pronom</b> va avec ce verbe ?';
+  $('stage').innerHTML=`<div class="big"><span class="blank" id="bl">&nbsp;?&nbsp;</span> ${colored(q.v,q.p)}</div>`;
+  const groups=[{label:'je / tu',val:'01'},{label:'il / elle',val:'2'},{label:'nous',val:'3'},{label:'vous',val:'4'},{label:'ils / elles',val:'5'}];
+  const corr=q.p<2?'01':String(q.p);
+  optionGrid(groups,corr,()=>{$('bl').textContent=groups.find(g=>g.val===corr).label;ok(q.p<2?'Avec <b>je</b> et <b>tu</b>, c\'est la même terminaison : -is.':'');},
+    {msg:`<b>${groups.find(g=>g.val===corr).label}</b> ${form(q.v,q.p)}`});
+}
+// 3) J'écris le verbe
+function qEcris(q){
+  $('task').innerHTML=`Écris le verbe <b>${q.v}</b> à la bonne forme.`;
+  $('stage').innerHTML=`<div class="big" style="font-size:1.7rem">${q.s} <span class="blank" id="bl">&nbsp;…&nbsp;</span> ${q.r}</div>
+    <input class="answer" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${rad(q.v)}…">`;
+  const inp=$('ans');setTimeout(()=>inp.focus(),100);
+  const check=()=>{const a=inp.value.trim().toLowerCase();if(!a)return;
+    if(a===q.ans){inp.disabled=true;$('bl').innerHTML=colored(q.v,q.p);speak(q.say);ok();$('actions').querySelector('.green')?.remove();}
+    else{inp.style.borderColor='var(--red)';
+      if(wrong(`<b>${q.ans}</b>`,()=>{inp.disabled=true;$('bl').innerHTML=colored(q.v,q.p);}))$('actions').querySelector('.green')?.remove();
+      else setTimeout(()=>{inp.style.borderColor='';inp.select();},600);}};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  const b=document.createElement('button');b.className='btn green';b.textContent='✔ Vérifier';b.onclick=check;$('actions').appendChild(b);
+}
+// 4) Images et verbes
+function qImages(q){
+  $('task').innerHTML='Quel <b>verbe</b> va avec l\'image ?';
+  $('stage').innerHTML=`<div class="huge">${q.o.img}</div><p class="center" style="font-size:1.3rem">${q.o.ph}</p>`;
+  const opts=shuffle([q.v,...shuffle(VERBS.map(o=>o.v).filter(v=>v!==q.v)).slice(0,3)]);
+  optionGrid(opts.map(v=>({label:v,val:v})),q.v,()=>{speak(q.v);ok();},{msg:`<b>${q.v}</b>`});
+}
+// 5) Vrai ou faux
+function qVraiFaux(q){
+  $('task').innerHTML='Est-ce que le verbe est <b>bien écrit</b> ?';
+  $('stage').innerHTML=`<div class="big">${q.p===0?'je':PRON_SHORT[q.p]} ${q.f} <span class="muted" style="font-size:1.2rem">(${q.v})</span></div>`;
+  optionGrid([{label:'✅ Vrai',val:'v'},{label:'❌ Faux',val:'f'}],q.good?'v':'f',
+    ()=>ok(q.good?'':`On écrit : <b>${withPron(q.v,q.p)}</b>`),{msg:`${q.good?'Vrai':'Faux'} – on écrit <b>${withPron(q.v,q.p)}</b>`});
+}
+
+/* ============ Fin & résultats ============ */
+function finish(){
+  $('prog').style.width='100%';
+  const p=state.pts,stars=p===ROUND?3:p>=7?2:p>=4?1:0;
+  $('endIco').textContent=['💪','🙂','😃','🏆'][stars];
+  $('endName').textContent=(stars>=2?'Bravo, ':'Bien joué, ')+state.name+' !';
+  $('endStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endPts').textContent=`${p} points sur ${ROUND}`;
+  const datum=window.jetzt?jetzt():new Date().toLocaleString('fr-FR');
+  $('endInfo').textContent=`${MODES[state.mode].ico} ${MODES[state.mode].t} · ${datum}`;
+  const r={name:state.name,spiel:"Verbes en -ir",thema:MODES[state.mode].t,punkte:`${p} von ${ROUND}`,datum};
+  try{const all=JSON.parse(localStorage.getItem(KEY)||'[]');all.push(r);localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}
+  const el=$('endSent');
+  if(window.sendeErgebnis&&/^https?:$/.test(location.protocol)){el.style.color='var(--soft)';el.textContent='⏳ Envoi du résultat …';
+    sendeErgebnis(r).then(s=>{el.style.color=s?'var(--green)':'var(--red)';el.textContent=s?'✅ Résultat envoyé à la maîtresse !':'⚠️ L\'envoi n\'a pas marché – montre ton résultat à la maîtresse.';});}
+  else el.textContent='';
+  show('s-end');
+}
+function openTeacher(){
+  let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('resTable').innerHTML=all.length?'<table><tr><th>Prénom</th><th>Jeu</th><th>Points</th><th>Date</th></tr>'+
+    all.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.thema)}</td><td><b>${esc(r.punkte)}</b></td><td>${esc(r.datum)}</td></tr>`).join('')+'</table>'
+    :'<p class="center muted">Pas encore de résultats sur cet appareil.</p>';
+  show('s-teacher');
+}
+function clearResults(){if(!confirm('Effacer tous les résultats de cet appareil ?'))return;try{localStorage.removeItem(KEY);}catch(e){}openTeacher();}
+
+buildMenu();
+</script>
+</body>
+</html>
