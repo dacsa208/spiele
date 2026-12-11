@@ -317,9 +317,16 @@ function makeQ(kind){
 function startGame(mode){
   state.mode=mode;state.q=0;state.pts=0;
   const kinds=['fleur','pronom','ecris','images','vraifaux'];
-  const seen=new Set();state.list=[];
-  while(state.list.length<ROUND){const q=makeQ(mode==='mix'?pick(kinds):mode);const key=JSON.stringify([q.kind,q.v,q.p,q.s,q.r]);
-    if(seen.has(key)&&seen.size<30)continue;seen.add(key);state.list.push(q);}
+  // Pas de question en double tant que c'est possible ; jamais deux fois la même à la suite
+  const seen=new Set();state.list=[];let tries=0;
+  while(state.list.length<ROUND){
+    const q=makeQ(mode==='mix'?pick(kinds):mode);const key=JSON.stringify([q.kind,q.v,q.p,q.s,q.r,q.f]);
+    tries++;
+    const last=state.list.length?state.list[state.list.length-1]._k:null;
+    if(key===last&&tries<1000)continue;
+    if(seen.has(key)&&tries<300)continue;
+    q._k=key;seen.add(key);state.list.push(q);
+  }
   $('score').textContent='⭐ 0';show('s-game');nextQ();
 }
 function nextQ(){
