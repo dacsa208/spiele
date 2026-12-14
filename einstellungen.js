@@ -12,6 +12,8 @@ window.SPIELE_EINSTELLUNGEN = {
       text: "Arbeitsmappe K7 – Nach der Schule" },
     { titel: "Satzglieder-Profi", fach: "Deutsch", ordner: "satzglieder", symbol: "🧱",
       text: "Subjekt, Prädikat, Objekte, Ort und Zeit" },
+    { titel: "Modalverben-Profi", fach: "Deutsch", ordner: "modalverben", symbol: "🦉",
+      text: "dürfen, können, möchten, müssen, sollen, wollen" },
     { titel: "Nullen-Profi", fach: "Mathe", ordner: "nullen-profi", symbol: "0️⃣",
       text: "Multiplizieren mit 1000, 10 000 und großen Zahlen" },
     { titel: "Zahlenstrahl – Nachbarzahlen", fach: "Mathe", ordner: "zahlenstrahl", symbol: "📏",

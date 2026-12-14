@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Modalverben-Profi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
+<style>
+:root{--blue:#3d7be0;--dblue:#1f5fc4;--red:#e03b3b;--mod:#d0343f;--inf:#1f5fc4;--green:#2e9e5b;--yellow:#ffd84d;--ink:#2b2b3a;--soft:#6b6f80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Andika',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff2f2,#eef4ff);min-height:100vh;-webkit-user-select:none;user-select:none}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:2.6rem;margin:.2em 0;text-align:center}
+h2{font-size:1.8rem;margin:.2em 0 .4em;text-align:center}
+p{font-size:1.25rem;line-height:1.5;margin:.4em 0}
+.center{text-align:center}.muted{color:var(--soft)}.spacer{flex:1}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(40,60,120,.10);margin:8px 0}
+.btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:16px;padding:13px 22px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.blue{background:var(--blue);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
+.btn.yellow{background:var(--yellow)}.btn.small{font-size:1rem;padding:8px 13px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.btn.right{background:var(--green)!important;color:#fff!important}
+.btn.bad{background:var(--red);color:#fff;animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.progress{flex:1;height:16px;background:#dfe6f3;border-radius:10px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green),#7fd18f);width:0;transition:width .4s}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:1.05rem}
+.mod{color:var(--mod);font-weight:700}
+.inf{color:var(--inf);font-weight:700}
+.task{font-size:1.4rem;text-align:center;font-weight:700;margin:4px 0 10px}
+.big{font-size:2.1rem;text-align:center;font-weight:700;margin:12px 0;line-height:1.4}
+.huge{font-size:4.6rem;text-align:center;line-height:1}
+.blank{display:inline-block;min-width:140px;border-bottom:4px solid var(--mod);color:var(--mod)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:760px;margin:8px auto}
+.options .btn{font-size:1.4rem;padding:16px}
+.feedback{min-height:34px;text-align:center;font-size:1.3rem;font-weight:700;margin-top:6px}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.tip{background:#fff7d1;border-left:7px solid var(--yellow);border-radius:12px;padding:10px 14px;font-size:1.2rem;margin:8px auto;max-width:700px;display:none}
+.tip.show{display:block;animation:pop .3s}
+.answer{font:inherit;font-size:1.9rem;padding:10px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center;width:min(360px,90%);display:block;margin:8px auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:10px}
+.tile{background:#fff;border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:center;border:none;font:inherit;color:var(--ink)}
+.tile:active{transform:translateY(3px)}
+.tile .ico{font-size:2.4rem}.tile .t{font-size:1.3rem;font-weight:700;margin-top:4px}.tile .d{font-size:1rem;color:var(--soft);margin-top:4px}
+.slide{display:none;animation:pop .35s}.slide.active{display:block}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:12px;height:12px;border-radius:50%;background:#cfd8ea}.dots span.on{background:var(--mod)}
+.merke{border-left:8px solid var(--mod);background:#fff2f3;border-radius:14px;padding:12px 16px;font-size:1.25rem;margin:10px 0;line-height:1.6}
+.mvlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.mvlist button{font:inherit;background:#f6f3f3;border:none;border-radius:18px;padding:12px;cursor:pointer;font-size:1.3rem;font-weight:700;color:var(--mod)}
+.mvlist button.on{background:#ffe1e3}
+.mvlist .e{font-size:2.2rem;display:block}
+.stars{font-size:3.2rem;text-align:center;letter-spacing:6px}
+table{width:100%;border-collapse:collapse;font-size:1.1rem}th,td{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}th{background:#f3f6fb}
+/* Satzbau-Tabelle */
+.stbl{border-collapse:collapse;margin:10px auto;font-size:1.25rem;width:auto}
+.stbl th,.stbl td{border:2px solid #333;padding:8px 14px;text-align:center}
+.stbl th{background:#f3f3f3}.stbl th.m{color:var(--mod)}.stbl th.i{color:var(--inf);background:#dde8fb}
+/* Konjugationstabelle */
+.ktbl{font-size:1.45rem;line-height:1.7;margin:6px auto;display:table}
+.ktbl div{display:table-row}.ktbl span{display:table-cell;padding-right:18px}
+.ktbl .same{background:#ffe9a8;border-radius:6px}
+.conjall{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.conjall .box{border:2px solid #ddd;border-radius:12px;overflow:hidden;font-size:1.05rem}
+.conjall .box b{display:block;padding:4px 8px;text-align:center}
+.conjall .box div{padding:2px 8px}
+/* Satz bauen */
+.built{min-height:72px;border:3px dashed #c9d2e3;border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px auto;max-width:900px;font-size:1.4rem}
+.wtiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px auto;max-width:900px}
+.w{font:inherit;font-size:1.35rem;font-weight:700;background:#eef1f8;border:2px solid #b9c3d8;border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink)}
+.w.used{visibility:hidden}
+.built .w{background:#fff}
+.built .w.mf{color:var(--mod);border-color:var(--mod)}
+.built .w.if{color:var(--inf);border-color:var(--inf)}
+.hint-m{font-size:1.15rem;text-align:center;color:var(--soft)}
+@media (max-width:600px){h1{font-size:2rem}.big{font-size:1.6rem}.stbl{font-size:1rem}.stbl th,.stbl td{padding:5px 6px}}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section id="s-start" class="screen active">
+  <div class="spacer"></div>
+  <div class="huge">🦉</div>
+  <h1><span class="mod">Modalverben</span>-Profi</h1>
+  <p class="center muted">dürfen · können · möchten · müssen · sollen · wollen</p>
+  <div class="row" style="margin-top:22px">
+    <button class="btn blue" onclick="startIntro()">📖 Einführung</button>
+    <button class="btn red" onclick="show('s-name')">🎮 Spielen</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="row"><button class="btn small" onclick="openTeacher()">👩‍🏫 Ergebnisse auf diesem Gerät</button></div>
+</section>
+
+<!-- EINFÜHRUNG -->
+<section id="s-intro" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><div class="dots" id="dots"></div><div class="spacer"></div></div>
+
+  <div class="slide card" data-s="0">
+    <h2>🦉 Es gibt <span class="mod">6 Modalverben</span></h2>
+    <p class="center">Tippe auf ein Modalverb. Was bedeutet es?</p>
+    <div class="mvlist" id="mvList"></div>
+    <div class="merke" id="mvMeaning" style="text-align:center;min-height:90px">👆 Tippe auf ein Verb!</div>
+  </div>
+
+  <div class="slide card" data-s="1">
+    <h2>🚂 Der Satz-Zug</h2>
+    <p class="center">Ein Modalverb kommt meistens mit einem <span class="inf">zweiten Verb</span>.</p>
+    <div style="overflow-x:auto"><table class="stbl" id="satzTbl"></table></div>
+    <div class="row"><button class="btn small" onclick="nextExample()">🔄 Noch ein Satz</button><button class="btn small" onclick="speak(curExample)">🔊 Vorlesen</button></div>
+    <div class="merke">Das <span class="mod">Modalverb</span> steht an <span class="mod">2. Stelle</span> und wird konjugiert.<br>
+      Das <span class="inf">zweite Verb</span> steht <span class="inf">am Ende</span> und bleibt im <span class="inf">Infinitiv</span>.</div>
+  </div>
+
+  <div class="slide card" data-s="2">
+    <h2>✏️ Modalverben konjugieren</h2>
+    <div class="row" id="konjBtns"></div>
+    <div class="ktbl" id="konjTbl"></div>
+    <div class="merke">⚠️ Bei <b>ich</b> und <b>er/sie/es</b> ist die Form <b>gleich</b> – und es gibt <b>kein -t</b>!<br>
+      ich <span class="mod">kann</span> – er <span class="mod">kann</span> &nbsp;(nicht: er kann<s>t</s>)</div>
+  </div>
+
+  <div class="slide card" data-s="3">
+    <h2>🔀 Achtung: der Vokal wechselt!</h2>
+    <p class="center">Bei <b>ich, du, er/sie/es</b> ändert sich oft der Vokal:</p>
+    <div class="big" style="font-size:1.7rem">
+      k<b class="mod">ö</b>nnen → ich k<b class="mod">a</b>nn<br>
+      d<b class="mod">ü</b>rfen → ich d<b class="mod">a</b>rf<br>
+      m<b class="mod">ü</b>ssen → ich m<b class="mod">u</b>ss<br>
+      w<b class="mod">o</b>llen → ich w<b class="mod">i</b>ll
+    </div>
+    <div class="merke">Bei <b>wir, ihr, sie/Sie</b> bleibt der Vokal wie im Infinitiv: wir k<b>ö</b>nnen, ihr d<b>ü</b>rft.<br>
+      <b>sollen</b> und <b>möchten</b> wechseln nie: ich soll, ich möchte.</div>
+  </div>
+
+  <div class="slide card" data-s="4">
+    <h2>📌 Das merke ich mir</h2>
+    <div class="merke">
+      1️⃣ Es gibt 6 Modalverben: <span class="mod">dürfen – können – möchten – müssen – sollen – wollen</span>.<br>
+      2️⃣ Das <span class="mod">Modalverb</span> steht an <b>2. Stelle</b> und wird konjugiert.<br>
+      3️⃣ Das <span class="inf">zweite Verb</span> steht <b>am Ende</b> im Infinitiv.<br>
+      4️⃣ ich und er/sie/es: gleiche Form, kein -t.
+    </div>
+    <p class="center">Im Spiel hilft dir: 🔊 Vorlesen · 💡 Tipp · 📋 Tabelle.</p>
+    <div class="row"><button class="btn red" onclick="show('s-name')">🎮 Los geht's!</button></div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="prevBtn" onclick="slide(-1)">⬅️ Zurück</button>
+    <button class="btn blue" id="nextBtn" onclick="slide(1)">Weiter ➡️</button>
+  </div>
+</section>
+
+<!-- NAME -->
+<section id="s-name" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
+  <h2>Wie heißt du? 👋</h2>
+  <div class="card center" style="max-width:520px;margin:10px auto">
+    <input id="nameInput" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Dein Vorname"
+      style="font:inherit;font-size:1.8rem;width:100%;padding:12px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="takeName()">Weiter ➡️</button></div>
+  </div>
+</section>
+
+<!-- MENÜ -->
+<section id="s-menu" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-name')">⬅️</button><div class="spacer"></div><span class="pill" id="menuName"></span></div>
+  <h2>Wähle ein Spiel</h2>
+  <div class="grid" id="modeGrid"></div>
+</section>
+
+<!-- SPIEL -->
+<section id="s-game" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="if(confirm('Spiel beenden?'))show('s-menu')">✖</button>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="pill" id="score">⭐ 0</span>
+  </div>
+  <div class="card" style="flex:1">
+    <div class="center muted" id="modeLabel"></div>
+    <div class="task" id="task"></div>
+    <div id="stage"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn small" onclick="readAloud()">🔊 Vorlesen</button>
+      <button class="btn small yellow" onclick="showTip()">💡 Tipp</button>
+      <button class="btn small" onclick="showTable()">📋 Tabelle</button>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="row" id="actions"></div>
+  </div>
+</section>
+
+<!-- ENDE -->
+<section id="s-end" class="screen">
+  <div class="spacer"></div>
+  <div class="card center">
+    <div class="huge" id="endIco">🏆</div>
+    <h2 id="endName"></h2>
+    <div class="stars" id="endStars"></div>
+    <p style="font-size:1.9rem;font-weight:700;margin:0" id="endPts"></p>
+    <p class="muted" id="endInfo"></p>
+    <p id="endSent" style="font-size:1.15rem;font-weight:700"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" onclick="startGame(state.mode)">🔁 Nochmal</button>
+      <button class="btn blue" onclick="show('s-menu')">📚 Anderes Spiel</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- LEHRERIN -->
+<section id="s-teacher" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><button class="btn small" onclick="clearResults()">🗑 Alles löschen</button></div>
+  <h2>👩‍🏫 Ergebnisse auf diesem Gerät</h2>
+  <p class="center muted">Die Ergebnisse aller iPads stehen in deiner Google-Tabelle.</p>
+  <div class="card" id="resTable"></div>
+</section>
+
+<script>
+/* ============ Daten ============ */
+const PRON=["ich","du","er/sie/es","wir","ihr","sie/Sie"];
+const MV={
+ "können": {e:"💪",f:["kann","kannst","kann","können","könnt","können"],mean:"Ich bin gut darin.",ex:"Ich kann gut klettern.",col:"#f2c9cf"},
+ "wollen": {e:"🙋",f:["will","willst","will","wollen","wollt","wollen"],mean:"Das ist mein Wunsch.",ex:"Ich will Gitarre spielen.",col:"#f3e7a6"},
+ "müssen": {e:"⏰",f:["muss","musst","muss","müssen","müsst","müssen"],mean:"Ich habe keine Wahl.",ex:"Ich muss lernen.",col:"#cfe5c8"},
+ "dürfen": {e:"✅",f:["darf","darfst","darf","dürfen","dürft","dürfen"],mean:"Das ist erlaubt.",ex:"Ich darf Fußball spielen.",col:"#c8dcf2"},
+ "sollen": {e:"🗣️",f:["soll","sollst","soll","sollen","sollt","sollen"],mean:"Ein anderer sagt es mir.",ex:"Ich soll mein Trikot waschen.",col:"#e0d3ee"},
+ "möchten":{e:"🎁",f:["möchte","möchtest","möchte","möchten","möchtet","möchten"],mean:"Das wünsche ich mir.",ex:"Ich möchte Judo lernen.",col:"#f0d9b5"}
+};
+const MVS=Object.keys(MV);
+const form=(m,p)=>MV[m].f[p];
+const pronSay=p=>["ich","du","er","wir","ihr","sie"][p];
+
+// Satz bauen: s = 1. Stelle, p = Person, m = Modalverb, mid = Mitte, inf = 2. Verb
+const SATZ=[
+ {s:"Ich",p:0,m:"wollen",mid:["ein Baumhaus"],inf:"bauen"},
+ {s:"Du",p:1,m:"müssen",mid:["dein Zimmer"],inf:"aufräumen"},
+ {s:"Wir",p:3,m:"dürfen",mid:["im Garten"],inf:"spielen"},
+ {s:"Tom",p:2,m:"können",mid:["sehr hoch"],inf:"springen"},
+ {s:"Die Kinder",p:5,m:"möchten",mid:["einen Schneemann"],inf:"bauen"},
+ {s:"Ihr",p:4,m:"sollen",mid:["im Flur","leise"],inf:"sein"},
+ {s:"Mia",p:2,m:"dürfen",mid:["am Samstag","ins Kino"],inf:"gehen"},
+ {s:"Der Hund",p:2,m:"können",mid:["sehr schnell"],inf:"rennen"},
+ {s:"Ich",p:0,m:"möchten",mid:["ein Eis"],inf:"essen"},
+ {s:"Wir",p:3,m:"müssen",mid:["um acht Uhr","in der Schule"],inf:"sein"},
+ {s:"Du",p:1,m:"sollen",mid:["deine Zähne"],inf:"putzen"},
+ {s:"Emir",p:2,m:"wollen",mid:["Fußballspieler"],inf:"werden"},
+ {s:"Ihr",p:4,m:"können",mid:["sehr gut"],inf:"schwimmen"},
+ {s:"Opa",p:2,m:"möchten",mid:["eine Tasse Tee"],inf:"trinken"},
+ {s:"Die Spieler",p:5,m:"müssen",mid:["nach dem Spiel"],inf:"duschen"},
+ {s:"Lea",p:2,m:"sollen",mid:["ihrer Mama"],inf:"helfen"},
+ {s:"Du",p:1,m:"dürfen",mid:["heute"],inf:"mitkommen"},
+ {s:"Wir",p:3,m:"wollen",mid:["am Abend","ein Feuer"],inf:"machen"}
+];
+const satzText=x=>`${x.s} ${form(x.m,x.p)} ${x.mid.join(' ')} ${x.inf}.`;
+
+// Welches Modalverb passt? a = Satz mit ___, p = Person, ok = passende Modalverben
+const LUECKE=[
+ {a:"Ich ___ sehr gut malen. Ich bin ein Profi!",p:0,ok:["können"]},
+ {a:"___ ich heute bei Noah übernachten, Papa?",p:0,ok:["dürfen"]},
+ {a:"Du ___ im Schwimmbad nicht rennen. Das ist verboten!",p:1,ok:["dürfen"]},
+ {a:"Die Lehrerin sagt, wir ___ das Heft mitbringen.",p:3,ok:["sollen","müssen"]},
+ {a:"Es ist schon spät. Ich ___ jetzt ins Bett gehen.",p:0,ok:["müssen","sollen"]},
+ {a:"Zum Geburtstag ___ Lea ein Fahrrad haben.",p:2,ok:["möchten","wollen"]},
+ {a:"Ihr ___ heute länger draußen spielen. Mama erlaubt es.",p:4,ok:["dürfen"]},
+ {a:"Mein kleiner Bruder ___ noch nicht lesen.",p:2,ok:["können"]},
+ {a:"___ du mir bitte beim Tragen helfen?",p:1,ok:["können"]},
+ {a:"Die Kinder ___ unbedingt in den Zoo gehen.",p:5,ok:["wollen","möchten"]},
+ {a:"Der Trainer sagt, Paul ___ den Ball abgeben.",p:2,ok:["sollen"]},
+ {a:"Wir schreiben morgen einen Test. Wir ___ heute üben.",p:3,ok:["müssen","sollen"]},
+ {a:"Ich ___ später Tierärztin werden.",p:0,ok:["wollen","möchten"]},
+ {a:"Ihr ___ sehr schön singen!",p:4,ok:["können"]},
+ {a:"Im Museum ___ man die Bilder nicht anfassen.",p:2,ok:["dürfen","sollen"]},
+ {a:"Du ___ zuerst deine Hausaufgaben machen.",p:1,ok:["müssen","sollen"]},
+ {a:"Ich habe Hunger. Ich ___ ein Brot essen.",p:0,ok:["möchten","wollen"]},
+ {a:"Tom ist erst sechs, aber er ___ schon bis 100 zählen.",p:2,ok:["können"]},
+ {a:"Mama sagt, ihr ___ die Schuhe ausziehen.",p:4,ok:["sollen"]},
+ {a:"Bei Rot ___ man nicht über die Straße gehen.",p:2,ok:["dürfen"]}
+];
+const ACT=["Fußball spielen","heute schwimmen","ein Bild malen","Judo lernen","mein Zimmer aufräumen","ins Kino gehen","Gitarre spielen","Klavier üben","einen Kuchen backen","mit dem Hund spazieren gehen"];
+
+const MODES={
+ konj:{ico:"✏️",t:"Konjugieren",d:"Schreibe die richtige Form."},
+ luecke:{ico:"🧩",t:"Welches Modalverb passt?",d:"Setze das passende Modalverb ein."},
+ satz:{ico:"🚂",t:"Satz-Zug",d:"Baue den Satz in der richtigen Reihenfolge."},
+ bed:{ico:"💭",t:"Was bedeutet das?",d:"Modalverben verändern die Bedeutung."},
+ rf:{ico:"✅",t:"Richtig oder falsch?",d:"Finde die Fehler!"},
+ mix:{ico:"🎲",t:"Großer Mix",d:"Von allem etwas!"}
+};
+const ROUND=10, KEY="modalverben-ergebnisse";
+
+/* ============ Werkzeuge ============ */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/___/g,' … '));u.lang='de-DE';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function konjHTML(m,hp){return [0,1,2,3,4,5].map(p=>`<div><span>${PRON[p]}</span><span class="mod ${hp&&(p===0||p===2)?'same':''}">${form(m,p)}</span></div>`).join('');}
+
+/* ============ Einführung ============ */
+let cur=0;const SLIDES=5;let exI=0,curExample="",konjM="können";
+const EXAMPLES=[
+ ["Lea","möchte","am Samstag zu den Pfadfindern","gehen"],["Tom","muss","nach dem Training","duschen"],
+ ["Sara","darf","heute mit ihren Freundinnen","spielen"],["Leo","kann","sehr schnell","laufen"],
+ ["Die Spieler","sollen","dem Trainer gut","zuhören"],["Ich","will","unbedingt Gitarre","lernen"]];
+function startIntro(){cur=0;renderSlide();show('s-intro');}
+function slide(d){cur=Math.max(0,Math.min(SLIDES-1,cur+d));renderSlide();}
+function renderSlide(){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('active',+s.dataset.s===cur));
+  $('dots').innerHTML=Array.from({length:SLIDES},(_,i)=>`<span class="${i===cur?'on':''}"></span>`).join('');
+  $('prevBtn').style.visibility=cur===0?'hidden':'visible';
+  $('nextBtn').style.visibility=cur===SLIDES-1?'hidden':'visible';
+  if(cur===0)$('mvList').innerHTML=MVS.map(m=>`<button onclick="mvShow(this,'${m}')"><span class="e">${MV[m].e}</span>${m}</button>`).join('');
+  if(cur===1)renderExample();
+  if(cur===2){$('konjBtns').innerHTML=MVS.map(m=>`<button class="btn small" style="background:${MV[m].col}" onclick="konjShow('${m}')">${m}</button>`).join('');konjShow(konjM);}
+}
+function mvShow(b,m){document.querySelectorAll('#mvList button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $('mvMeaning').innerHTML=`<span style="font-size:1.5rem"><span class="mod">${m}</span>: ${MV[m].ex.replace(form(m,0),`<span class="mod">${form(m,0)}</span>`)}</span><br>→ <i>${MV[m].mean}</i>`;
+  speak(m+'. '+MV[m].ex+' '+MV[m].mean);}
+function renderExample(){const e=EXAMPLES[exI];curExample=e.join(' ')+'.';
+  $('satzTbl').innerHTML=`<tr><th>1. Stelle</th><th class="m">Modalverb</th><th>Mitte</th><th class="i">2. Verb</th></tr>
+  <tr><td>${e[0]}</td><td class="mod">${e[1]}</td><td>${e[2]}</td><td class="inf">${e[3]}.</td></tr>`;}
+function nextExample(){exI=(exI+1)%EXAMPLES.length;renderExample();speak(curExample);}
+function konjShow(m){konjM=m;$('konjTbl').innerHTML=`<div><span></span><span style="font-size:1.6rem;background:${MV[m].col};border-radius:8px;padding:0 8px">${m}</span></div>`+konjHTML(m,true);
+  speak(m+'. '+[0,1,2,3,4,5].map(p=>pronSay(p)+' '+form(m,p)).join(', '));}
+
+/* ============ Name & Menü ============ */
+const state={name:"",mode:"",q:0,pts:0,list:[],cur:null,tries:0};
+function takeName(){
+  const n=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(n.length<2){$('nameInput').style.borderColor='var(--red)';$('nameInput').focus();return;}
+  state.name=cap(n);$('nameInput').style.borderColor='';$('menuName').textContent='👤 '+state.name;show('s-menu');
+}
+function buildMenu(){
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')takeName();});
+  $('modeGrid').innerHTML='';
+  Object.entries(MODES).forEach(([k,o])=>{const b=document.createElement('button');b.className='tile';
+    b.innerHTML=`<div class="ico">${o.ico}</div><div class="t">${o.t}</div><div class="d">${o.d}</div>`;b.onclick=()=>startGame(k);$('modeGrid').appendChild(b);});
+}
+
+/* ============ Falsche Formen ============ */
+function wrongForms(m,p){
+  const f=MV[m].f,S=f[0],P=m.slice(0,-2),c=f[p];let w=[];
+  if(p===0||p===2)w=[S+'t',f[1],m];
+  if(p===1)w=[S,P+'st',S+'t'];
+  if(p===3||p===5)w=[S+'en',P+'t',S];
+  if(p===4)w=[S+'t',m,P+'st'];
+  w=[...new Set(w.map(x=>x.replace('möchtt','möchtet').replace('ssst','sst')))].filter(x=>x!==c&&x!=='möchteen');
+  return w.length?w:[m];
+}
+
+/* ============ Fragen ============ */
+function makeQ(kind){
+  if(kind==='konj'){const m=pick(MVS),p=Math.floor(Math.random()*6);return{kind,m,p,ans:form(m,p)};}
+  if(kind==='luecke'){const x=pick(LUECKE);return{kind,...x,m:x.ok[0]};}
+  if(kind==='satz'){const x=pick(SATZ);return{kind,...x,ans:satzText(x)};}
+  if(kind==='bed'){const m=pick(MVS);return{kind,m,p:0,sent:`Ich ${form(m,0)} ${pick(ACT)}.`};}
+  if(kind==='rf'){
+    const good=Math.random()<.5;
+    if(Math.random()<.5){ // Konjugation
+      const x=pick(SATZ);let f=form(x.m,x.p);if(!good)f=pick(wrongForms(x.m,x.p));
+      return{kind,sub:'form',x,m:x.m,p:x.p,good,shown:`${x.s} ${f} ${x.mid.join(' ')} ${x.inf}.`};
+    }else{ // Satzstellung
+      const x=pick(SATZ),f=form(x.m,x.p);let shown=satzText(x);
+      if(!good)shown=pick([`${x.s} ${x.mid.join(' ')} ${x.inf} ${f}.`,`${x.s} ${f} ${x.inf} ${x.mid.join(' ')}.`,`${x.s} ${x.mid.join(' ')} ${f} ${x.inf}.`]);
+      return{kind,sub:'order',x,m:x.m,p:x.p,good,shown};
+    }
+  }
+}
+function startGame(mode){
+  state.mode=mode;state.q=0;state.pts=0;
+  const kinds=['konj','luecke','satz','bed','rf'];
+  const seen=new Set();state.list=[];let tries=0;
+  while(state.list.length<ROUND){
+    const q=makeQ(mode==='mix'?pick(kinds):mode);
+    const key=JSON.stringify([q.kind,q.m,q.p,q.a,q.s,q.mid,q.sent,q.shown]);tries++;
+    if(seen.has(key)&&tries<500)continue;
+    seen.add(key);state.list.push(q);
+  }
+  $('score').textContent='⭐ 0';show('s-game');nextQ();
+}
+function nextQ(){
+  if(state.q>=ROUND)return finish();
+  const q=state.list[state.q];state.cur=q;state.tries=0;
+  $('prog').style.width=(state.q/ROUND*100)+'%';
+  $('modeLabel').textContent=`${MODES[q.kind].ico} ${MODES[q.kind].t} · Aufgabe ${state.q+1} von ${ROUND}`;
+  $('stage').innerHTML='';$('actions').innerHTML='';$('task').innerHTML='';$('fb').textContent='';$('fb').className='feedback';$('tip').classList.remove('show');
+  ({konj:qKonj,luecke:qLuecke,satz:qSatz,bed:qBed,rf:qRF})[q.kind](q);
+}
+function praise(){return pick(["Super! 🎉","Toll gemacht! ⭐","Sehr gut! 👏","Klasse! 🌟","Prima! 💪","Richtig! 🦉"]);}
+function ok(msg){if(state.tries===0){state.pts++;$('score').textContent='⭐ '+state.pts;}
+  $('fb').className='feedback ok';$('fb').innerHTML=praise()+(msg?`<br><span style="font-size:1.15rem;color:var(--ink)">${msg}</span>`:'');nextBtn();}
+function wrong(msg,reveal){state.tries++;
+  if(state.tries===1){$('fb').className='feedback no';$('fb').textContent='Noch nicht… Versuch es noch einmal! 🔁';showTip();return false;}
+  $('fb').className='feedback no';$('fb').innerHTML='Richtig ist: '+msg;reveal&&reveal();nextBtn();return true;}
+function nextBtn(){$('actions').innerHTML='';const b=document.createElement('button');b.className='btn blue';
+  b.textContent=state.q<ROUND-1?'Weiter ➡️':'Ergebnis 🏆';b.onclick=()=>{state.q++;nextQ();};$('actions').appendChild(b);}
+function tipText(){const q=state.cur;
+  if(q.kind==='konj'){const ch=(q.p===0||q.p===2)?' Bei <b>ich</b> und <b>er/sie/es</b>: kein -t am Ende!':q.p===1?' Bei <b>du</b> endet die Form auf <b>-st</b>.':q.p===4?' Bei <b>ihr</b> endet die Form auf <b>-t</b>.':' Bei <b>wir</b> und <b>sie/Sie</b> ist die Form wie der Infinitiv.';
+    return `💡 <b>${q.m}</b> mit <b>${PRON[q.p]}</b>.`+ch;}
+  if(q.kind==='luecke')return'💡 Lies den ganzen Satz. Ist es erlaubt? Kann man es gut? Ist es ein Wunsch? Muss man es tun? Sagt es ein anderer?';
+  if(q.kind==='satz')return`💡 Wer? kommt an die 1. Stelle. Dann kommt das <span class="mod">Modalverb</span>. Das <span class="inf">zweite Verb</span> (${q.inf}) kommt ganz ans Ende. Pass auf: Eine Karte ist falsch!`;
+  if(q.kind==='bed')return`💡 Das Modalverb ist <span class="mod">${form(q.m,0)}</span> (${q.m}).`;
+  if(q.kind==='rf')return'💡 Prüfe zwei Dinge: 1) Ist das <span class="mod">Modalverb</span> richtig konjugiert und an 2. Stelle? 2) Steht das <span class="inf">zweite Verb</span> am Ende?';
+}
+function showTip(){$('tip').innerHTML=tipText();$('tip').classList.add('show');}
+function showTable(){const q=state.cur;
+  if(q.kind==='bed'||q.kind==='luecke'){
+    $('tip').innerHTML=(q.kind==='bed'?MVS.map(m=>`<div><span class="mod">${m}</span> → <i>${MV[m].mean}</i></div>`).join(''):'')+
+      (q.kind==='luecke'?`<div class="conjall">${MVS.map(m=>`<div class="box"><b style="background:${MV[m].col}">${m}</b><div>${PRON[q.p]} <span class="mod">${form(m,q.p)}</span></div><div class="muted" style="font-size:.95rem">${MV[m].mean}</div></div>`).join('')}</div>`:'');
+  }else $('tip').innerHTML=`<div class="ktbl"><div><span></span><span style="background:${MV[q.m].col};border-radius:8px;padding:0 8px">${q.m}</span></div>${konjHTML(q.m,true)}</div>`;
+  $('tip').classList.add('show');}
+function readAloud(){const q=state.cur;
+  if(q.kind==='konj')speak(`${q.m}. ${pronSay(q.p)} …`);
+  else if(q.kind==='luecke')speak(q.a);
+  else if(q.kind==='satz')speak('Wörter: '+[q.s,'('+q.m+')',...q.mid,q.inf].join(', '));
+  else if(q.kind==='bed')speak(q.sent);
+  else speak(q.shown);}
+function optionGrid(opts,isRight,onRight,reveal){
+  const og=document.createElement('div');og.className='options';let locked=false;
+  const btns=opts.map(o=>{const b=document.createElement('button');b.className='btn';b.innerHTML=o.label;
+    b.onclick=()=>{if(locked)return;
+      if(isRight(o.val)){locked=true;b.classList.add('right');onRight(o.val);}
+      else{b.classList.add('bad');b.disabled=true;if(wrong(reveal.msg,()=>{btns.filter(x=>isRight(x.dataset.v)).forEach(x=>x.classList.add('right'));}))locked=true;}};
+    b.dataset.v=String(o.val);og.appendChild(b);return b;});
+  $('stage').appendChild(og);
+}
+
+// 1) Konjugieren
+function qKonj(q){
+  $('task').innerHTML=`Konjugiere <span class="mod" style="background:${MV[q.m].col};border-radius:8px;padding:0 8px;color:var(--ink)">${q.m}</span>`;
+  $('stage').innerHTML=`<div class="big">${PRON[q.p]} <span class="blank" id="bl">&nbsp;?&nbsp;</span></div>
+    <input class="answer" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…">
+    <div class="row" id="uml"></div>`;
+  const inp=$('ans');setTimeout(()=>inp.focus(),100);
+  ['ä','ö','ü','ß'].forEach(c=>{const b=document.createElement('button');b.className='btn small';b.textContent=c;b.onclick=()=>{inp.value+=c;inp.focus();};$('uml').appendChild(b);});
+  const check=()=>{const a=inp.value.trim().toLowerCase().replace(/\s+/g,' ').replace(/^(ich|du|er|sie|es|wir|ihr|er\/sie\/es|sie\/sie) /,'');if(!a)return;
+    if(a===q.ans){inp.disabled=true;$('bl').innerHTML=q.ans;speak(pronSay(q.p)+' '+q.ans);ok();}
+    else{inp.style.borderColor='var(--red)';
+      if(wrong(`<b>${PRON[q.p]} <span class="mod">${q.ans}</span></b>`,()=>{inp.disabled=true;$('bl').innerHTML=q.ans;})){}
+      else setTimeout(()=>{inp.style.borderColor='';inp.select();},600);}};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!inp.disabled)check();});
+  const b=document.createElement('button');b.className='btn green';b.textContent='✔ Prüfen';b.onclick=()=>{if(!inp.disabled)check();};$('actions').appendChild(b);
+}
+// 2) Welches Modalverb passt?
+function qLuecke(q){
+  $('task').innerHTML='Welches <span class="mod">Modalverb</span> passt? Manchmal passen mehrere.';
+  const html=q.a.replace('___','<span class="blank" id="bl">&nbsp;?&nbsp;</span>');
+  $('stage').innerHTML=`<div class="big" style="font-size:1.75rem">${html}</div>`;
+  const others=shuffle(MVS.filter(m=>!q.ok.includes(m)));
+  const opts=shuffle([...q.ok,...others].slice(0,Math.max(4,q.ok.length)));
+  const capFirst=q.a.startsWith('___');
+  const lbl=m=>capFirst?cap(form(m,q.p)):form(m,q.p);
+  optionGrid(opts.map(m=>({label:lbl(m),val:m})),v=>q.ok.includes(v),v=>{
+      $('bl').textContent=lbl(v);speak(q.a.replace('___',lbl(v)));
+      const alt=q.ok.filter(x=>x!==v).map(lbl);
+      ok(`<i>${MV[v].mean}</i>`+(alt.length?`<br>Auch richtig: <b>${alt.join(', ')}</b>`:''));},
+    {msg:q.ok.map(m=>`<b>${lbl(m)}</b>`).join(' oder ')});
+}
+// 3) Satz-Zug
+function qSatz(q){
+  $('task').innerHTML='Baue den Satz! Tippe die Wörter in der richtigen Reihenfolge.';
+  const correct=[q.s,form(q.m,q.p),...q.mid,q.inf];
+  const wrongF=pick(wrongForms(q.m,q.p));
+  const tiles=shuffle([...correct.map((t,i)=>({t,k:i===1?'mf':i===correct.length-1?'if':''})),{t:wrongF,k:'mf',bad:true}]);
+  $('stage').innerHTML=`<p class="hint-m">Modalverb: <b class="mod">(${q.m})</b> – nur eine Form ist richtig!</p>
+    <div class="built" id="built"><span class="muted" id="ph">Hier entsteht dein Satz …</span></div><div class="wtiles" id="wt"></div>`;
+  const built=[];
+  tiles.forEach((o,i)=>{const b=document.createElement('button');b.className='w';b.textContent=o.t;b.onclick=()=>{
+      if(b.classList.contains('used')||done)return;b.classList.add('used');built.push({o,b});render();};$('wt').appendChild(b);});
+  let done=false;
+  function render(){$('built').innerHTML=built.length?'':'<span class="muted">Hier entsteht dein Satz …</span>';
+    built.forEach((x,i)=>{const s=document.createElement('button');s.className='w '+(i===1?'mf':'');s.textContent=x.o.t+(i===built.length-1&&built.length===correct.length?'.':'');
+      s.onclick=()=>{if(done)return;built.splice(i,1);x.b.classList.remove('used');render();};$('built').appendChild(s);});}
+  const check=()=>{if(done)return;
+    if(built.length<correct.length){$('fb').className='feedback no';$('fb').textContent='Es fehlen noch Wörter! 🧩';return;}
+    const txt=built.map(x=>x.o.t).join(' ');
+    if(txt===correct.join(' ')){done=true;$('built').querySelectorAll('.w').forEach((w,i)=>{if(i===1)w.classList.add('mf');if(i===correct.length-1)w.classList.add('if');});speak(q.ans);ok();}
+    else{const shown=()=>{done=true;$('built').innerHTML=`<span style="font-size:1.5rem">${q.s} <span class="mod">${form(q.m,q.p)}</span> ${q.mid.join(' ')} <span class="inf">${q.inf}</span>.</span>`;};
+      const why=built.some(x=>x.o.bad)?' (Achtung: falsche Form vom Modalverb!)':'';
+      if(!wrong(`<b>${q.ans}</b>`,shown)){$('fb').textContent='Noch nicht… Versuch es noch einmal! 🔁'+why;}}};
+  const c=document.createElement('button');c.className='btn small';c.textContent='↩️ Zurück';c.onclick=()=>{if(done||!built.length)return;const x=built.pop();x.b.classList.remove('used');render();};
+  const k=document.createElement('button');k.className='btn green';k.textContent='✔ Prüfen';k.onclick=check;
+  $('actions').append(c,k);
+}
+// 4) Was bedeutet das?
+function qBed(q){
+  $('task').innerHTML='Was bedeutet der Satz?';
+  $('stage').innerHTML=`<div class="big">${q.sent.replace(form(q.m,0),`<span class="mod">${form(q.m,0)}</span>`)}</div>`;
+  const wish=['wollen','möchten'];
+  let pool=MVS.filter(m=>m!==q.m&&!(wish.includes(q.m)&&wish.includes(m)));
+  pool=shuffle(pool);if(!wish.includes(q.m)){const w=pool.filter(m=>wish.includes(m));if(w.length>1)pool=pool.filter(m=>m!==w[1]);}
+  const opts=shuffle([q.m,...pool.slice(0,3)]);
+  optionGrid(opts.map(m=>({label:MV[m].mean,val:m})),v=>v===q.m,()=>{speak(q.sent+' '+MV[q.m].mean);ok(`<span class="mod">${q.m}</span> → ${MV[q.m].mean}`);},{msg:`<b>${MV[q.m].mean}</b>`});
+}
+// 5) Richtig oder falsch?
+function qRF(q){
+  $('task').innerHTML='Ist der Satz <b>richtig</b>?';
+  $('stage').innerHTML=`<div class="big" style="font-size:1.8rem">${q.shown}</div>`;
+  const fix=`<b>${q.x.s} <span class="mod">${form(q.m,q.p)}</span> ${q.x.mid.join(' ')} <span class="inf">${q.x.inf}</span>.</b>`;
+  const why=q.good?'':q.sub==='form'?' Die Form vom Modalverb war falsch.':' Das Modalverb steht an 2. Stelle, das zweite Verb am Ende.';
+  optionGrid([{label:'✅ Richtig',val:'r'},{label:'❌ Falsch',val:'f'}],v=>v===(q.good?'r':'f'),
+    ()=>{speak(satzText(q.x));ok(q.good?'':`So ist es richtig: ${fix}<br>${why}`);},{msg:`${q.good?'Richtig':'Falsch'} – ${fix}`});
+}
+
+/* ============ Ende & Ergebnisse ============ */
+function finish(){
+  $('prog').style.width='100%';
+  const p=state.pts,stars=p===ROUND?3:p>=7?2:p>=4?1:0;
+  $('endIco').textContent=['💪','🙂','😃','🏆'][stars];
+  $('endName').textContent=(stars>=2?'Super, ':'Gut gemacht, ')+state.name+'!';
+  $('endStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endPts').textContent=`${p} von ${ROUND} Punkten`;
+  const datum=window.jetzt?jetzt():new Date().toLocaleString('de-DE');
+  $('endInfo').textContent=`${MODES[state.mode].ico} ${MODES[state.mode].t} · ${datum}`;
+  const r={name:state.name,spiel:"Modalverben-Profi",thema:MODES[state.mode].t,punkte:`${p} von ${ROUND}`,datum};
+  try{const all=JSON.parse(localStorage.getItem(KEY)||'[]');all.push(r);localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}
+  const el=$('endSent');
+  if(window.sendeErgebnis&&/^https?:$/.test(location.protocol)){el.style.color='var(--soft)';el.textContent='⏳ Ergebnis wird gesendet …';
+    sendeErgebnis(r).then(s=>{el.style.color=s?'var(--green)':'var(--red)';el.textContent=s?'✅ Ergebnis an die Lehrerin gesendet!':'⚠️ Das Senden hat nicht geklappt – zeig dein Ergebnis der Lehrerin.';});}
+  else el.textContent='';
+  show('s-end');
+}
+function openTeacher(){
+  let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('resTable').innerHTML=all.length?'<table><tr><th>Name</th><th>Spiel</th><th>Punkte</th><th>Datum</th></tr>'+
+    all.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.thema)}</td><td><b>${esc(r.punkte)}</b></td><td>${esc(r.datum)}</td></tr>`).join('')+'</table>'
+    :'<p class="center muted">Noch keine Ergebnisse auf diesem Gerät.</p>';
+  show('s-teacher');
+}
+function clearResults(){if(!confirm('Alle Ergebnisse auf diesem Gerät löschen?'))return;try{localStorage.removeItem(KEY);}catch(e){}openTeacher();}
+
+buildMenu();
+</script>
+</body>
+</html>
