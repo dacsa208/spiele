@@ -19,6 +19,8 @@ window.SPIELE_EINSTELLUNGEN = {
     { titel: "Sachaufgaben-Profi", fach: "Mathe", ordner: "sachaufgaben", symbol: "🕵️‍♀️",
       text: "Sachaufgaben Schritt für Schritt lösen – mit Hilfen" },
     { titel: "Les verbes en -ir", fach: "Français", ordner: "verbes-ir", symbol: "🌼",
-      text: "finir, choisir, remplir … – la fleur de conjugaison" }
+      text: "finir, choisir, remplir … – la fleur de conjugaison" },
+    { titel: "Chapitre 7 – Après l'école", fach: "Français", ordner: "chapitre-7", symbol: "🎸",
+      text: "Révision du chapitre 7 avec test final" }
   ]
 };

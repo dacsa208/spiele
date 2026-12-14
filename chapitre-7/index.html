@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Chapitre 7 – Après l'école</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
+<style>
+:root{--blue:#3d7be0;--dblue:#2457b3;--red:#e03b3b;--green:#2e9e5b;--violet:#8a4fd1;--yellow:#ffd84d;--ink:#2b2b3a;--soft:#6b6f80;--end:#e0518f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Andika',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#eef5ff,#f6efff);min-height:100vh;-webkit-user-select:none;user-select:none}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:2.6rem;margin:.2em 0;text-align:center}
+h2{font-size:1.8rem;margin:.2em 0 .4em;text-align:center}
+p{font-size:1.25rem;line-height:1.5;margin:.4em 0}
+.center{text-align:center}.muted{color:var(--soft)}.spacer{flex:1}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(40,60,120,.10);margin:8px 0}
+.btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:16px;padding:13px 22px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.blue{background:var(--blue);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
+.btn.yellow{background:var(--yellow)}.btn.small{font-size:1rem;padding:8px 13px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.btn.right{background:var(--green);color:#fff}
+.btn.bad{background:var(--red);color:#fff;animation:shake .4s}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.progress{flex:1;height:16px;background:#dfe6f3;border-radius:10px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green),#7fd18f);width:0;transition:width .4s}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:1.05rem}
+.end{color:var(--end);font-weight:700}
+.rad{color:var(--dblue);font-weight:700}
+
+/* Fleur */
+.flower{position:relative;width:330px;height:330px;margin:10px auto}
+.petal{position:absolute;width:120px;height:120px;border-radius:50%;background:#fff;border:3px solid var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.15rem;font-weight:700;cursor:pointer;transition:background .25s,transform .25s;text-align:center;line-height:1.15}
+.petal small{color:var(--end);font-size:1.05rem}
+.petal.on{background:#ffe3ef;transform:scale(1.08)}
+.heart{position:absolute;left:105px;top:105px;width:120px;height:120px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;text-align:center}
+.flowerOut{font-size:1.9rem;text-align:center;min-height:52px;font-weight:700}
+
+/* Spiel */
+.task{font-size:1.4rem;text-align:center;font-weight:700;margin:4px 0 10px}
+.big{font-size:2.3rem;text-align:center;font-weight:700;margin:12px 0}
+.huge{font-size:4.6rem;text-align:center;line-height:1}
+.blank{display:inline-block;min-width:150px;border-bottom:4px solid var(--blue);color:var(--blue)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:760px;margin:8px auto}
+.options .btn{font-size:1.45rem;padding:16px}
+.feedback{min-height:34px;text-align:center;font-size:1.3rem;font-weight:700;margin-top:6px}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+.tip{background:#fff7d1;border-left:7px solid var(--yellow);border-radius:12px;padding:10px 14px;font-size:1.2rem;margin:8px auto;max-width:700px;display:none}
+.tip.show{display:block;animation:pop .3s}
+.answer{font:inherit;font-size:1.9rem;padding:10px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center;width:min(360px,90%);display:block;margin:8px auto}
+.tbl{font-size:1.45rem;line-height:1.75;margin:6px auto;display:table}
+.tbl div{display:table-row}.tbl span{display:table-cell;padding-right:14px}
+
+/* Menüs */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:10px}
+.tile{background:#fff;border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:center;border:none;font:inherit;color:var(--ink)}
+.tile:active{transform:translateY(3px)}
+.tile .ico{font-size:2.4rem}.tile .t{font-size:1.3rem;font-weight:700;margin-top:4px}.tile .d{font-size:1rem;color:var(--soft);margin-top:4px}
+.slide{display:none;animation:pop .35s}.slide.active{display:block}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:12px;height:12px;border-radius:50%;background:#cfd8ea}.dots span.on{background:var(--end)}
+.merke{border-left:8px solid var(--end);background:#fff2f7;border-radius:14px;padding:12px 16px;font-size:1.25rem;margin:10px 0}
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.verbs button{font:inherit;background:#f3f6fc;border:none;border-radius:18px;padding:12px;cursor:pointer;font-size:1.25rem;font-weight:700}
+.verbs .e{font-size:2.4rem;display:block}
+.stars{font-size:3.2rem;text-align:center;letter-spacing:6px}
+table{width:100%;border-collapse:collapse;font-size:1.05rem}th,td{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}th{background:#f3f6fb}
+@media (max-width:600px){h1{font-size:2rem}.flower{transform:scale(.85);margin:-20px auto}.big{font-size:1.8rem}}
+</style>
+<style>
+.sched{border-collapse:collapse;margin:6px auto;font-size:1rem;width:auto}
+.sched th,.sched td{border:2px solid #c9d2e3;padding:4px 6px;text-align:center;min-width:52px}
+.sched th{background:#eef3fb;font-size:.95rem}
+.sched td{font-size:1.6rem;height:46px}
+.sched td.l{font-size:.95rem;font-weight:700;background:#eef3fb}
+.wk{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.wk span{background:#eef3fb;border-radius:12px;padding:8px 12px;font-weight:700;font-size:1.15rem}
+.wk span.we{background:#ffe3ef}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}
+.vgrid button{font:inherit;background:#f3f6fc;border:none;border-radius:16px;padding:10px;cursor:pointer;font-size:1.1rem;font-weight:700}
+.vgrid .e{font-size:2.3rem;display:block}
+.conjT{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.conjT div{background:#f3f6fc;border-radius:14px;padding:8px 12px;font-size:1.1rem;line-height:1.5}
+.conjT b{display:block;color:var(--dblue);font-size:1.2rem}
+.pp{display:inline-block;padding:2px 10px;border-radius:10px;font-weight:700}
+.breakdown{max-width:520px;margin:8px auto;text-align:left;font-size:1.15rem}
+.breakdown div{display:flex;justify-content:space-between;border-bottom:1px solid #e3e8f2;padding:5px 2px}
+.testbadge{background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:1rem}
+</style>
+</head>
+<body>
+
+<!-- DÉPART -->
+<section id="s-start" class="screen active">
+  <div class="spacer"></div>
+  <div class="huge">🎸⚽🎨</div>
+  <h1>Chapitre 7 – Après l'école</h1>
+  <p class="center muted">Révision : vocabulaire · jouer et faire · vouloir · les émotions · l'emploi du temps · dire, lire, écrire · les verbes en -ir · présent ou passé</p>
+  <div class="row" style="margin-top:22px">
+    <button class="btn blue" onclick="startIntro()">📖 Rappel</button>
+    <button class="btn red" onclick="show('s-name')">🎮 Jouer</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="row"><button class="btn small" onclick="openTeacher()">👩‍🏫 Résultats sur cet appareil</button></div>
+</section>
+
+<!-- RAPPEL -->
+<section id="s-intro" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><div class="dots" id="dots"></div><div class="spacer"></div></div>
+
+  <div class="slide card" data-s="0">
+    <h2>🎸 Le vocabulaire</h2>
+    <p class="center">Touche une image pour écouter le mot.</p>
+    <div class="vgrid" id="vocList"></div>
+  </div>
+
+  <div class="slide card" data-s="1">
+    <h2>⚽ Jouer et faire</h2>
+    <div class="merke">Un <b>sport</b> ou un <b>jeu</b> → je joue <b class="end">au</b> foot · je joue <b class="end">à la</b> console</div>
+    <div class="merke">Un <b>instrument</b> de musique → je joue <b class="end">du</b> piano · je joue <b class="end">de la</b> guitare</div>
+    <div class="merke">Avec <b>faire</b> → je fais <b class="end">du</b> vélo · je fais <b class="end">de la</b> natation</div>
+    <p class="center muted">le → <b>au</b> / <b>du</b> &nbsp;·&nbsp; la → <b>à la</b> / <b>de la</b></p>
+  </div>
+
+  <div class="slide card" data-s="2">
+    <h2>🔤 Les verbes à connaître</h2>
+    <div class="conjT" id="conjList"></div>
+  </div>
+
+  <div class="slide card" data-s="3">
+    <h2>😃 Les émotions</h2>
+    <p class="center">Touche un visage pour écouter.</p>
+    <div class="vgrid" id="emoList"></div>
+  </div>
+
+  <div class="slide card" data-s="4">
+    <h2>📅 Mon emploi du temps</h2>
+    <div class="wk"><span>lundi</span><span>mardi</span><span>mercredi</span><span>jeudi</span><span>vendredi</span><span class="we">samedi</span><span class="we">dimanche</span></div>
+    <p class="center">Une journée : le <b>matin</b> 🌅 · l'<b>après-midi</b> ☀️ · le <b>soir</b> 🌙</p>
+    <div class="merke">On dit : <b>le mardi soir</b>, je vais à la natation.</div>
+  </div>
+
+  <div class="slide card" data-s="5">
+    <h2>🌼 Les verbes en -ir</h2>
+    <div class="merke">je fin<b class="end">is</b> · tu fin<b class="end">is</b> · il / elle fin<b class="end">it</b><br>nous fin<b class="end">issons</b> · vous fin<b class="end">issez</b> · ils / elles fin<b class="end">issent</b></div>
+    <p class="center">Comme <b>finir</b> : choisir · salir · remplir</p>
+  </div>
+
+  <div class="slide card" data-s="6">
+    <h2>⏰ Présent ou passé ?</h2>
+    <div class="merke"><b>Présent</b> (maintenant) : Aujourd'hui, je <b>joue</b> au tennis.</div>
+    <div class="merke"><b>Passé</b> (avant) : Hier, j'<b class="end">ai</b> <b>joué</b> au tennis.</div>
+    <p>Au passé, il y a souvent <b>ai, as, a, avons, avez, ont</b> + un verbe comme <b>joué, mangé, fini, fait</b>. Des mots comme <b>hier</b> ou <b>la semaine dernière</b> aident aussi !</p>
+    <div class="row"><button class="btn red" onclick="show('s-name')">🎮 C'est parti !</button></div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="prevBtn" onclick="slide(-1)">⬅️ Retour</button>
+    <button class="btn blue" id="nextBtn" onclick="slide(1)">Suivant ➡️</button>
+  </div>
+</section>
+
+<!-- PRÉNOM -->
+<section id="s-name" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
+  <h2>Comment tu t'appelles ? 👋</h2>
+  <div class="card center" style="max-width:520px;margin:10px auto">
+    <input id="nameInput" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Ton prénom"
+      style="font:inherit;font-size:1.8rem;width:100%;padding:12px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="takeName()">Continuer ➡️</button></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="s-menu" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-name')">⬅️</button><div class="spacer"></div><span class="pill" id="menuName"></span></div>
+  <h2>Choisis un thème pour t'entraîner</h2>
+  <div class="grid" id="modeGrid"></div>
+  <h2 style="margin-top:22px">Tu es prêt·e ?</h2>
+  <div class="row"><button class="btn red" style="font-size:1.4rem;padding:16px 28px" onclick="startGame('test')">📝 Le test final (20 questions)</button></div>
+</section>
+
+<!-- JEU -->
+<section id="s-game" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="if(confirm('Arrêter ?'))show('s-menu')">✖</button>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="pill" id="score">⭐ 0</span>
+  </div>
+  <div class="card" style="flex:1">
+    <div class="center muted" id="modeLabel"></div>
+    <div class="task" id="task"></div>
+    <div id="stage"></div>
+    <div class="row" style="margin-top:6px" id="helpRow">
+      <button class="btn small" onclick="readAloud()">🔊 Écouter</button>
+      <button class="btn small yellow" onclick="showTip()">💡 Indice</button>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="row" id="actions"></div>
+  </div>
+</section>
+
+<!-- FIN -->
+<section id="s-end" class="screen">
+  <div class="spacer"></div>
+  <div class="card center">
+    <div class="huge" id="endIco">🏆</div>
+    <h2 id="endName"></h2>
+    <div class="stars" id="endStars"></div>
+    <p style="font-size:1.9rem;font-weight:700;margin:0" id="endPts"></p>
+    <p class="muted" id="endInfo"></p>
+    <div class="breakdown" id="endBreak"></div>
+    <p id="endSent" style="font-size:1.15rem;font-weight:700"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" onclick="startGame(state.mode)">🔁 Recommencer</button>
+      <button class="btn blue" onclick="show('s-menu')">📚 Autre thème</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- ENSEIGNANTE -->
+<section id="s-teacher" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><button class="btn small" onclick="clearResults()">🗑 Tout effacer</button></div>
+  <h2>👩‍🏫 Résultats sur cet appareil</h2>
+  <p class="center muted">Tous les résultats de tous les iPads sont dans ton tableau Google.</p>
+  <div class="card" id="resTable"></div>
+</section>
+
+<script>
+/* ============ Outils ============ */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);try{speechSynthesis.cancel()}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,'').replace(/_+|…/g,' '));u.lang='fr-FR';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+const plain=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim();
+const noAcc=s=>plain(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+// 4 réponses : la bonne + 3 autres différentes
+function opts4(correct,pool){return shuffle([correct,...shuffle([...new Set(pool)].filter(x=>x!==correct)).slice(0,3)]);}
+
+/* ============ Données ============ */
+const VOC=[
+ {w:"le piano",e:"🎹",c:"i"},{w:"la guitare",e:"🎸",c:"i"},{w:"le violon",e:"🎻",c:"i"},{w:"la batterie",e:"🥁",c:"i"},
+ {w:"la flûte",e:"🪈",c:"i"},{w:"la trompette",e:"🎺",c:"i"},
+ {w:"le football",e:"⚽",c:"s"},{w:"le basket",e:"🏀",c:"s"},{w:"le tennis",e:"🎾",c:"s"},{w:"la natation",e:"🏊",c:"s"},
+ {w:"le judo",e:"🥋",c:"s"},{w:"le vélo",e:"🚲",c:"s"},{w:"la danse",e:"💃",c:"s"},{w:"le ski",e:"⛷️",c:"s"},
+ {w:"le maillot",e:"👕",c:"o"},{w:"le but",e:"🥅",c:"o"},{w:"la coupe",e:"🏆",c:"o"},{w:"l'appareil photo",e:"📷",c:"o"},
+ {w:"la tente",e:"⛺",c:"o"},{w:"le livre",e:"📖",c:"o"}
+];
+// jouer au / à la (sport, jeu) – jouer du / de la (instrument) – faire du / de la
+const PREP=[
+ {v:"joue",p:"au",n:"football",e:"⚽"},{v:"joue",p:"au",n:"basket",e:"🏀"},{v:"joue",p:"au",n:"tennis",e:"🎾"},
+ {v:"joue",p:"au",n:"volley",e:"🏐"},{v:"joue",p:"à la",n:"console",e:"🎮"},{v:"joue",p:"à la",n:"balle",e:"🥎"},
+ {v:"joue",p:"du",n:"piano",e:"🎹"},{v:"joue",p:"de la",n:"guitare",e:"🎸"},{v:"joue",p:"du",n:"violon",e:"🎻"},
+ {v:"joue",p:"de la",n:"batterie",e:"🥁"},{v:"joue",p:"de la",n:"flûte",e:"🪈"},{v:"joue",p:"de la",n:"trompette",e:"🎺"},
+ {v:"fais",p:"du",n:"vélo",e:"🚲"},{v:"fais",p:"de la",n:"natation",e:"🏊"},{v:"fais",p:"du",n:"judo",e:"🥋"},
+ {v:"fais",p:"de la",n:"danse",e:"💃"},{v:"fais",p:"du",n:"ski",e:"⛷️"},{v:"fais",p:"du",n:"cheval",e:"🐴"}
+];
+const CONJ={
+ jouer:["joue","joues","joue","jouons","jouez","jouent"],
+ faire:["fais","fais","fait","faisons","faites","font"],
+ vouloir:["veux","veux","veut","voulons","voulez","veulent"],
+ dire:["dis","dis","dit","disons","dites","disent"],
+ lire:["lis","lis","lit","lisons","lisez","lisent"],
+ "écrire":["écris","écris","écrit","écrivons","écrivez","écrivent"],
+ finir:["finis","finis","finit","finissons","finissez","finissent"],
+ choisir:["choisis","choisis","choisit","choisissons","choisissez","choisissent"],
+ salir:["salis","salis","salit","salissons","salissez","salissent"],
+ remplir:["remplis","remplis","remplit","remplissons","remplissez","remplissent"]
+};
+const PRON=["je","tu","il / elle","nous","vous","ils / elles"];
+const SUBJ=[["Je"],["Tu"],["Il","Elle","Léa","Mon frère","Hugo"],["Nous"],["Vous"],["Ils","Elles","Mes parents","Léa et Hugo","Les enfants"]];
+const REST={
+ jouer:["au basket","de la guitare","au tennis","du piano","à la console","de la flûte"],
+ faire:["du vélo","de la natation","du judo","un gâteau","une promenade","de la danse"],
+ vouloir:["jouer au foot","faire du camping","lire un livre","nager","prendre des photos","gagner la coupe"],
+ dire:["bonjour","merci","au revoir","la vérité"],
+ lire:["une histoire","le journal","une bande dessinée","la recette"],
+ "écrire":["une lettre","une carte postale","une phrase","un poème"],
+ finir:["le puzzle","le dessin","l'exercice","le repas"],
+ choisir:["un livre","une glace","une couleur","un jeu"],
+ salir:["le pantalon","les chaussures","le tapis","le maillot"],
+ remplir:["la gourde","le verre","la fiche","le seau"]
+};
+const VEUT=[
+ {e:"🎻",a:"jouer du violon"},{e:"🧩💻",a:"programmer avec Scratch"},{e:"🏆",a:"gagner une coupe"},
+ {e:"📷",a:"prendre des photos"},{e:"⛺🔥",a:"faire du camping"},{e:"🤿🏊",a:"nager"},{e:"📖",a:"lire un livre"}
+];
+const EMO=[
+ {w:"content",e:"😃",s:["Mon équipe a gagné le match !","C'est mon anniversaire aujourd'hui !"]},
+ {w:"triste",e:"😢",s:["Mon chat est malade.","Mon meilleur ami déménage."]},
+ {w:"en colère",e:"😡",s:["Mon frère a cassé mon jouet !","Quelqu'un a déchiré mon dessin !"]},
+ {w:"amoureux",e:"😍",s:["Il pense tout le temps à Léa. Son cœur fait boum !"]},
+ {w:"nerveux",e:"😬",s:["Demain, j'ai un grand test.","Je dois chanter devant toute l'école."]},
+ {w:"fatigué",e:"🥱",s:["J'ai couru pendant deux heures.","Je me suis couché très tard."]},
+ {w:"surpris",e:"😲",s:["Il y a un éléphant dans le jardin !?","Mes amis ont préparé une fête secrète pour moi !"]}
+];
+const DAYS=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+const MOM=["matin","après-midi","soir"];
+// Semaine de Léa
+const SCHED={
+ "lundi soir":{e:"🎬",a:"regarde un film",n:"le film"},
+ "mardi soir":{e:"🏊",a:"va à la natation",n:"la natation"},
+ "mercredi après-midi":{e:"🎹",a:"joue du piano",n:"le piano"},
+ "jeudi après-midi":{e:"🎨",a:"fait du dessin",n:"le dessin"},
+ "vendredi soir":{e:"🍕",a:"mange une pizza avec mamie",n:"la pizza avec mamie"},
+ "samedi après-midi":{e:"⚽",a:"a un match de foot",n:"le match de foot"},
+ "dimanche matin":{e:"🛏️",a:"reste au lit",n:"rester au lit"}
+};
+const PP=[
+ ["Aujourd'hui, je joue au basket.","pr"],["Maintenant, nous lisons une histoire.","pr"],["Je fais du vélo avec mon frère.","pr"],
+ ["Tu écris une carte à ta mamie.","pr"],["Le samedi, je vais à la piscine.","pr"],["Léa choisit un livre.","pr"],
+ ["Mes parents veulent faire du camping.","pr"],["Je range mon cartable.","pr"],
+ ["Hier, j'ai joué au tennis.","pa"],["La semaine dernière, nous avons fait du camping.","pa"],["Hier soir, j'ai regardé un film.","pa"],
+ ["L'été dernier, j'ai passé mes vacances à la mer.","pa"],["Samedi dernier, mon équipe a gagné le match.","pa"],
+ ["Hugo a fini ses devoirs.","pa"],["Au restaurant, nous avons mangé une crêpe.","pa"],["Tu as choisi un jeu.","pa"]
+];
+
+const MODES={
+ vocab:{ico:"🎸",t:"Le vocabulaire",d:"Sports, musique et objets"},
+ jouer:{ico:"⚽",t:"Jouer et faire",d:"au · à la · du · de la"},
+ verbes:{ico:"🔤",t:"Les verbes",d:"jouer, faire, vouloir, dire, lire, écrire"},
+ emo:{ico:"😃",t:"Les émotions",d:"Comment il se sent ?"},
+ temps:{ico:"📅",t:"Mon emploi du temps",d:"Les jours, matin, après-midi, soir"},
+ ir:{ico:"🌼",t:"Les verbes en -ir",d:"finir, choisir, salir, remplir"},
+ pp:{ico:"⏰",t:"Présent ou passé ?",d:"Maintenant ou avant ?"}
+};
+const TEST_PLAN={vocab:3,jouer:3,verbes:4,emo:2,temps:3,ir:3,pp:2}; // = 20
+const ROUND=10, KEY="chapitre7-resultats";
+
+/* ============ Questions ============ */
+const subj=p=>pick(SUBJ[p]);
+function withSubj(s,f){return (s==="Je"&&/^[aeiouéèh]/i.test(f))?"J'"+f:s+" "+f;}
+function verbQ(verb,mode){
+  const p=Math.floor(Math.random()*6),s=subj(p),r=pick(REST[verb]),f=CONJ[verb][p];
+  const sentence=withSubj(s,f)+" "+r+".";
+  const typed=Math.random()<.3;
+  const before=(s==="Je"&&/^[aeiouéèh]/i.test(f))?"J'":s+" ";
+  const q={mode,verb,p,say:sentence,full:sentence,
+    task:typed?`Écris le verbe <b>${verb}</b> à la bonne forme.`:`Choisis la bonne forme du verbe <b>${verb}</b>.`,
+    stage:`<div class="big" style="font-size:1.8rem">${before}<span class="blank" id="bl">&nbsp;?&nbsp;</span> ${r}.</div>`,
+    correct:f,show:`<b>${sentence}</b>`,
+    tip:`💡 <b>${verb}</b> : `+CONJ[verb].map((x,i)=>(i===p?'<b class="end">':'')+(i===0&&/^[aeioué]/.test(x)?"j'":PRON[i].split(' / ')[0]+' ')+(i===p?'…</b>':x)).join(' · ')};
+  if(typed){q.type=true;}
+  else{q.opts=opts4(f,CONJ[verb]);}
+  return q;
+}
+function makeQ(mode){
+  if(mode==='vocab'){
+    const o=pick(VOC),same=VOC.filter(x=>x.c===o.c);
+    if(Math.random()<.6)return{mode,task:"Qu'est-ce que c'est ?",stage:`<div class="huge">${o.e}</div>`,
+      opts:opts4(o.w,same.map(x=>x.w)),correct:o.w,say:o.w,show:`<b>${o.w}</b>`,tip:`💡 Le mot commence par « ${o.w.replace(/^(le |la |l')/,'').slice(0,2)} ».`};
+    return{mode,task:`Où est <b>${o.w}</b> ?`,stage:``,big:true,
+      opts:opts4(o.e,same.map(x=>x.e)),labels:true,correct:o.e,say:o.w,show:`${o.e} = <b>${o.w}</b>`,tip:"💡 Écoute bien le mot 🔊."};
+  }
+  if(mode==='jouer'){
+    const o=pick(PREP),pre=o.v==='fais'?'Je fais':'Je joue';
+    return{mode,task:"Complète avec <b>au, à la, du</b> ou <b>de la</b>.",
+      stage:`<div class="huge">${o.e}</div><div class="big">${pre} <span class="blank" id="bl">&nbsp;?&nbsp;</span> ${o.n}.</div>`,
+      opts:["au","à la","du","de la"],correct:o.p,fill:o.p,say:`${pre} ${o.p} ${o.n}`,show:`<b>${pre} ${o.p} ${o.n}.</b>`,
+      tip:o.v==='fais'?"💡 Avec <b>faire</b> : du (le) / de la (la).":(['au','à la'].includes(o.p)?"💡 C'est un sport ou un jeu → au (le) / à la (la).":"💡 C'est un instrument de musique → du (le) / de la (la).")};
+  }
+  if(mode==='verbes'){
+    if(Math.random()<.25){const o=pick(VEUT);
+      return{mode,task:"Regarde l'image. Que veut faire Héloïse ?",stage:`<div class="huge">${o.e}</div><div class="big" style="font-size:1.7rem">Héloïse veut <span class="blank" id="bl">&nbsp;…&nbsp;</span>.</div>`,
+        opts:opts4(o.a,VEUT.map(x=>x.a)),correct:o.a,fill:o.a,say:`Héloïse veut ${o.a}.`,show:`<b>Héloïse veut ${o.a}.</b>`,tip:"💡 Regarde bien l'image."};}
+    return verbQ(pick(["jouer","faire","vouloir","dire","lire","écrire"]),mode);
+  }
+  if(mode==='emo'){
+    const o=pick(EMO);
+    if(Math.random()<.5)return{mode,task:"Comment il se sent ?",stage:`<div class="huge">${o.e}</div><div class="big">Il est <span class="blank" id="bl">&nbsp;?&nbsp;</span>.</div>`,
+      opts:opts4(o.w,EMO.map(x=>x.w)),correct:o.w,fill:o.w,say:`Il est ${o.w}.`,show:`<b>Il est ${o.w}.</b>`,tip:"💡 Regarde bien le visage."};
+    const s=pick(o.s);
+    return{mode,task:"Lis la phrase. Comment il se sent ?",stage:`<p class="center" style="font-size:1.6rem;font-weight:700">« ${s} »</p><div class="big">Il est <span class="blank" id="bl">&nbsp;?&nbsp;</span>.</div>`,
+      opts:opts4(o.w,EMO.map(x=>x.w)).map(w=>({label:EMO.find(x=>x.w===w).e+' '+w,val:w})),correct:o.w,fill:o.w,say:s,show:`<b>${o.e} ${o.w}</b>`,tip:"💡 Imagine que ça t'arrive à toi. Comment tu te sens ?"};
+  }
+  if(mode==='temps'){
+    const r=Math.random();
+    if(r<.4){const i=Math.floor(Math.random()*7),after=Math.random()<.5;
+      const ans=after?DAYS[(i+1)%7]:DAYS[(i+6)%7];
+      return{mode,task:`Quel jour vient <b>${after?'après':'avant'}</b> ${DAYS[i]} ?`,stage:`<div class="big">${after?DAYS[i]+' → ?':'? → '+DAYS[i]}</div>`,
+        opts:opts4(ans,DAYS),correct:ans,say:`Quel jour vient ${after?'après':'avant'} ${DAYS[i]} ?`,show:`<b>${ans}</b>`,
+        tip:"💡 lundi · mardi · mercredi · jeudi · vendredi · samedi · dimanche"};}
+    const keys=Object.keys(SCHED),k=pick(keys),o=SCHED[k];
+    const grid=schedHTML();
+    if(r<.7)return{mode,task:`Regarde la semaine de Léa. Quand est-ce qu'elle a <b>${o.n}</b> ${o.e} ?`,stage:grid,
+      opts:opts4('le '+k,keys.map(x=>'le '+x)),correct:'le '+k,say:`Quand est-ce que Léa a ${o.n} ?`,show:`<b>Le ${k}</b>, Léa ${o.a}.`,
+      tip:"💡 Cherche l'image dans le tableau. Regarde le jour en haut et le moment à gauche."};
+    return{mode,task:`Regarde la semaine de Léa. Que fait Léa <b>le ${k}</b> ?`,stage:grid,
+      opts:opts4(o.a,keys.map(x=>SCHED[x].a)),correct:o.a,say:`Que fait Léa le ${k} ?`,show:`Le ${k}, Léa <b>${o.a}</b>.`,
+      tip:"💡 Trouve la colonne du jour, puis la ligne du moment."};
+  }
+  if(mode==='ir')return verbQ(pick(["finir","choisir","salir","remplir"]),mode);
+  if(mode==='pp'){const [s,t]=pick(PP);
+    return{mode,task:"Cette phrase est au <b>présent</b> ou au <b>passé</b> ?",stage:`<p class="center" style="font-size:1.7rem;font-weight:700">${s}</p>`,
+      opts:[{label:"🟢 présent",val:"pr"},{label:"🟣 passé",val:"pa"}],correct:t,say:s,show:t==='pr'?'<b>présent</b> – ça se passe maintenant.':'<b>passé</b> – c\'est déjà fini.',
+      tip:"💡 Tu vois <b>ai, as, a, avons, avez, ont</b> + joué, mangé, fini … ? Alors c'est le passé."};}
+}
+function schedHTML(){
+  let h='<table class="sched"><tr><th></th>'+DAYS.map(d=>`<th>${d.slice(0,3)}.</th>`).join('')+'</tr>';
+  MOM.forEach(m=>{h+=`<tr><td class="l">${m}</td>`+DAYS.map(d=>{const o=SCHED[d+' '+m];
+    const school=m==='matin'&&DAYS.indexOf(d)<5;return `<td>${o?o.e:school?'🏫':''}</td>`;}).join('')+'</tr>';});
+  return h+'</table>';
+}
+
+/* ============ Rappel ============ */
+let cur=0;const SLIDES=7;
+function startIntro(){cur=0;renderSlide();show('s-intro');}
+function slide(d){cur=Math.max(0,Math.min(SLIDES-1,cur+d));renderSlide();}
+function renderSlide(){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('active',+s.dataset.s===cur));
+  $('dots').innerHTML=Array.from({length:SLIDES},(_,i)=>`<span class="${i===cur?'on':''}"></span>`).join('');
+  $('prevBtn').style.visibility=cur===0?'hidden':'visible';
+  $('nextBtn').style.visibility=cur===SLIDES-1?'hidden':'visible';
+  if(cur===0)$('vocList').innerHTML=VOC.map(o=>`<button onclick="speak('${o.w.replace(/'/g,"\\'")}')"><span class="e">${o.e}</span>${o.w}</button>`).join('');
+  if(cur===2)$('conjList').innerHTML=["jouer","faire","vouloir","dire","lire","écrire"].map(v=>
+    `<div><b>${v}</b>${CONJ[v].map((f,i)=>(i===0&&/^[aeioué]/.test(f)?"j'":PRON[i].split(' / ')[0]+' ')+f).join('<br>')}</div>`).join('');
+  if(cur===3)$('emoList').innerHTML=EMO.map(o=>`<button onclick="speak('${o.w}')"><span class="e">${o.e}</span>${o.w}</button>`).join('');
+}
+
+/* ============ Prénom & menu ============ */
+const state={name:"",mode:"",q:0,pts:0,list:[],cur:null,tries:0,res:{}};
+function takeName(){
+  const n=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(n.length<2){$('nameInput').style.borderColor='var(--red)';$('nameInput').focus();return;}
+  state.name=cap(n);$('nameInput').style.borderColor='';$('menuName').textContent='👤 '+state.name;show('s-menu');
+}
+function buildMenu(){
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')takeName();});
+  Object.entries(MODES).forEach(([k,o])=>{const b=document.createElement('button');b.className='tile';
+    b.innerHTML=`<div class="ico">${o.ico}</div><div class="t">${o.t}</div><div class="d">${o.d}</div>`;b.onclick=()=>startGame(k);$('modeGrid').appendChild(b);});
+}
+function build(mode,n,seen,list){let tries=0;
+  while(n>0&&tries<500){tries++;const q=makeQ(mode);const k=q.mode+'|'+q.say;
+    if(seen.has(k)&&tries<400)continue;seen.add(k);list.push(q);n--;}
+}
+function startGame(mode){
+  state.mode=mode;state.q=0;state.pts=0;state.res={};state.list=[];
+  const seen=new Set();
+  if(mode==='test'){Object.entries(TEST_PLAN).forEach(([m,n])=>build(m,n,seen,state.list));state.list=shuffle(state.list);}
+  else build(mode,ROUND,seen,state.list);
+  state.total=state.list.length;
+  $('score').textContent='⭐ 0';$('helpRow').style.display=mode==='test'?'none':'flex';show('s-game');nextQ();
+}
+const isTest=()=>state.mode==='test';
+function nextQ(){
+  if(state.q>=state.total)return finish();
+  const q=state.list[state.q];state.cur=q;state.tries=0;
+  $('prog').style.width=(state.q/state.total*100)+'%';
+  $('modeLabel').innerHTML=(isTest()?'<span class="testbadge">📝 TEST</span> ':'')+`${MODES[q.mode].ico} ${MODES[q.mode].t} · question ${state.q+1} sur ${state.total}`;
+  $('task').innerHTML=q.task;$('stage').innerHTML=q.stage;
+  $('actions').innerHTML='';$('fb').textContent='';$('fb').className='feedback';$('tip').classList.remove('show');
+  if(q.type)typeBox(q);else optionGrid(q);
+  if(q.big&&!isTest())setTimeout(()=>speak(q.say),300);
+}
+function praise(){return pick(["Bravo ! 🎉","Super ! ⭐","Très bien ! 👏","Excellent ! 🌟","Génial ! 💪"]);}
+function count(okFirst){const m=state.cur.mode;state.res[m]=state.res[m]||[0,0];state.res[m][1]++;if(okFirst){state.res[m][0]++;state.pts++;$('score').textContent='⭐ '+state.pts;}}
+function fill(){const q=state.cur,bl=$('bl');if(bl)bl.innerHTML=`<span class="end">${q.fill||q.correct}</span>`;}
+function ok(extra){count(state.tries===0);fill();if(!isTest())speak(state.cur.say);
+  $('fb').className='feedback ok';$('fb').innerHTML=praise()+(extra?`<br><span style="font-size:1.15rem;color:var(--ink)">${extra}</span>`:'');nextBtn();}
+// renvoie true si la question est terminée
+function wrong(){state.tries++;
+  if(state.tries===1&&!isTest()){$('fb').className='feedback no';$('fb').textContent='Pas encore… Essaie encore une fois ! 🔁';showTip();return false;}
+  count(false);fill();$('fb').className='feedback no';$('fb').innerHTML='La bonne réponse : '+state.cur.show;nextBtn();return true;}
+function nextBtn(){$('actions').innerHTML='';const b=document.createElement('button');b.className='btn blue';
+  b.textContent=state.q<state.total-1?'Suivant ➡️':'Résultat 🏆';b.onclick=()=>{state.q++;nextQ();};$('actions').appendChild(b);}
+function showTip(){$('tip').innerHTML=state.cur.tip||'';$('tip').classList.add('show');}
+function readAloud(){speak(state.cur.say);}
+function optionGrid(q){
+  const og=document.createElement('div');og.className='options';let locked=false;
+  const opts=q.opts.map(o=>typeof o==='string'?{label:o,val:o}:o);
+  if(q.labels)og.style.gridTemplateColumns='repeat(auto-fit,minmax(120px,1fr))';
+  const btns=opts.map(o=>{const b=document.createElement('button');b.className='btn';b.innerHTML=o.label;b.dataset.v=o.val;
+    if(q.labels)b.style.fontSize='3rem';
+    b.onclick=()=>{if(locked)return;
+      if(o.val===q.correct){locked=true;b.classList.add('right');ok();}
+      else{b.classList.add('bad');b.disabled=true;if(wrong()){locked=true;btns.find(x=>x.dataset.v===q.correct).classList.add('right');}}};
+    og.appendChild(b);return b;});
+  $('stage').appendChild(og);
+}
+function typeBox(q){
+  $('stage').insertAdjacentHTML('beforeend',`<input class="answer" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…">`);
+  const inp=$('ans');setTimeout(()=>inp.focus(),100);let done=false;
+  const check=()=>{if(done)return;const a=plain(inp.value);if(!a)return;
+    if(a===plain(q.correct)){done=true;inp.disabled=true;ok();}
+    else if(noAcc(a)===noAcc(q.correct)){done=true;inp.disabled=true;ok(`Attention aux accents : <b>${q.correct}</b>`);}
+    else{inp.style.borderColor='var(--red)';if(wrong()){done=true;inp.disabled=true;}else setTimeout(()=>{inp.style.borderColor='';inp.select();},600);}};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  const b=document.createElement('button');b.className='btn green';b.textContent='✔ Vérifier';b.onclick=check;$('actions').appendChild(b);
+}
+
+/* ============ Fin & résultats ============ */
+function finish(){
+  $('prog').style.width='100%';
+  const p=state.pts,t=state.total,ratio=p/t,stars=ratio===1?3:ratio>=.7?2:ratio>=.4?1:0;
+  $('endIco').textContent=['💪','🙂','😃','🏆'][stars];
+  $('endName').textContent=(stars>=2?'Bravo, ':'Bien joué, ')+state.name+' !';
+  $('endStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endPts').textContent=`${p} points sur ${t}`;
+  const datum=window.jetzt?jetzt():new Date().toLocaleString('fr-FR');
+  const thema=isTest()?'📝 Test final':MODES[state.mode].t;
+  $('endInfo').textContent=`${thema} · ${datum}`;
+  let detail='';
+  if(isTest()){
+    const rows=Object.keys(TEST_PLAN).filter(m=>state.res[m]).map(m=>{const [a,b]=state.res[m];return{m,a,b};});
+    $('endBreak').innerHTML=rows.map(r=>`<div><span>${MODES[r.m].ico} ${MODES[r.m].t}</span><b style="color:${r.a===r.b?'var(--green)':r.a/r.b<.5?'var(--red)':'var(--ink)'}">${r.a} / ${r.b}</b></div>`).join('');
+    const weak=rows.filter(r=>r.a/r.b<.6).map(r=>MODES[r.m].t);
+    detail=weak.length?'À revoir : '+weak.join(', '):'Tout est bien !';
+    if(weak.length)$('endBreak').insertAdjacentHTML('beforeend',`<p class="center" style="color:var(--red);font-weight:700">🔁 ${esc(detail)}</p>`);
+  } else $('endBreak').innerHTML='';
+  const r={name:state.name,spiel:"Chapitre 7 – Après l'école",thema:isTest()?'Test final'+(detail?' ('+detail+')':''):MODES[state.mode].t,punkte:`${p} von ${t}`,datum};
+  try{const all=JSON.parse(localStorage.getItem(KEY)||'[]');all.push(r);localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}
+  const el=$('endSent');
+  if(window.sendeErgebnis&&/^https?:$/.test(location.protocol)){el.style.color='var(--soft)';el.textContent='⏳ Envoi du résultat …';
+    sendeErgebnis(r).then(s=>{el.style.color=s?'var(--green)':'var(--red)';el.textContent=s?'✅ Résultat envoyé à la maîtresse !':'⚠️ L\'envoi n\'a pas marché – montre ton résultat à la maîtresse.';});}
+  else el.textContent='';
+  show('s-end');
+}
+function openTeacher(){
+  let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  $('resTable').innerHTML=all.length?'<table><tr><th>Prénom</th><th>Thème</th><th>Points</th><th>Date</th></tr>'+
+    all.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.thema)}</td><td><b>${esc(r.punkte)}</b></td><td>${esc(r.datum)}</td></tr>`).join('')+'</table>'
+    :'<p class="center muted">Pas encore de résultats sur cet appareil.</p>';
+  show('s-teacher');
+}
+function clearResults(){if(!confirm('Effacer tous les résultats de cet appareil ?'))return;try{localStorage.removeItem(KEY);}catch(e){}openTeacher();}
+
+buildMenu();
+</script>
+</body>
+</html>
