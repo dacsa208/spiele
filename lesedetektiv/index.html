@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lese-Detektiv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<script src="../einstellungen.js"></script>
+<script src="../ergebnis.js"></script>
+<style>
+:root{--blue:#2f6fdb;--red:#e03b3b;--green:#2e9e5b;--orange:#f08c1a;--violet:#8a4fd1;--yellow:#ffd84d;--ink:#2b2b3a;--soft:#6b6f80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Andika',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff7e6,#eaf1ff);min-height:100vh;-webkit-user-select:none;user-select:none}
+.screen{display:none;max-width:1200px;margin:0 auto;padding:14px 14px 40px;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:2.5rem;margin:.2em 0;text-align:center}
+h2{font-size:1.75rem;margin:.2em 0 .4em;text-align:center}
+p{font-size:1.25rem;line-height:1.5;margin:.4em 0}
+.center{text-align:center}.muted{color:var(--soft)}.spacer{flex:1}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 24px rgba(40,60,120,.10);margin:8px 0}
+.btn{font:inherit;font-weight:700;font-size:1.2rem;border:none;border-radius:16px;padding:13px 20px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.blue{background:var(--blue);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
+.btn.yellow{background:var(--yellow)}.btn.small{font-size:1rem;padding:8px 13px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.btn.right{background:var(--green);color:#fff;opacity:1}
+.btn.bad{background:var(--red);color:#fff;animation:shake .4s}
+.btn.sel{background:#dbe7ff;box-shadow:0 0 0 3px var(--blue)}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.progress{flex:1;height:16px;background:#dfe6f3;border-radius:10px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green),#7fd18f);width:0;transition:width .4s}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:1.05rem}
+
+/* Layout Text + Aufgabe */
+.play{display:grid;grid-template-columns:1fr;gap:12px;flex:1}
+@media (min-width:900px){.play{grid-template-columns:46% 1fr;align-items:start}.textcard{position:sticky;top:10px;max-height:calc(100vh - 90px);overflow:auto}}
+.textcard h3{margin:0 0 6px;font-size:1.4rem;display:flex;align-items:center;gap:8px}
+.story{font-size:1.32rem;line-height:1.8;-webkit-user-select:text;user-select:text}
+.story p{margin:0 0 .7em}
+.sent{border-radius:6px;padding:1px 2px;transition:background .3s}
+.story.tap .sent{cursor:pointer;background:#eef3ff;-webkit-user-select:none;user-select:none}
+.sent.hl{background:#fff0a8 !important;box-shadow:0 0 0 3px #ffd84d}
+.sent.bad{background:#ffd9d9 !important}
+.textcard.hidden .story{display:none}
+.nr{font-size:.75rem;color:var(--soft);vertical-align:super;margin-right:2px}
+
+/* Aufgaben */
+.kind{display:inline-block;background:#eef3ff;color:var(--blue);border-radius:999px;padding:4px 12px;font-weight:700;font-size:1rem}
+.task{font-size:1.45rem;font-weight:700;margin:10px 0}
+.stmt{font-size:1.5rem;background:#f6f8fc;border-radius:16px;padding:14px 16px;margin:8px 0;line-height:1.5}
+.options{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}
+.options .btn{text-align:left;font-size:1.25rem;padding:14px 16px}
+.options.two{grid-template-columns:1fr 1fr}.options.two .btn{text-align:center;font-size:1.4rem}
+.word{display:inline-block;padding:3px 6px;margin:2px;border-radius:8px;background:#eef3ff;cursor:pointer;border:2px solid transparent}
+.word.picked{background:#ffd9d9;border-color:var(--red)}
+.word.fixed{background:#d6f2df;border-color:var(--green)}
+.word.isWrong{background:#ffe9c7;border-color:var(--orange)}
+.orderList{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.orderList .btn{text-align:left;font-size:1.2rem;display:flex;gap:12px;align-items:center}
+.badge{min-width:36px;height:36px;border-radius:50%;background:#e3e9f5;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.badge.on{background:var(--blue);color:#fff}
+.feedback{min-height:30px;font-size:1.25rem;font-weight:700;margin-top:6px}
+.feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}.feedback.info{color:var(--violet)}
+.tip{background:#fff7d1;border-left:7px solid var(--yellow);border-radius:12px;padding:10px 14px;font-size:1.15rem;margin:8px 0;display:none}
+.tip.show{display:block;animation:pop .3s}
+.teacher{background:#f1ebff;border-left:7px solid var(--violet);border-radius:12px;padding:10px 14px;font-size:1.15rem;margin:8px 0}
+
+/* Menü */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:10px}
+.tile{background:#fff;border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);text-align:center;border:none;font:inherit;color:var(--ink)}
+.tile:active{transform:translateY(3px)}
+.tile .ico{font-size:2.6rem}.tile .t{font-size:1.35rem;font-weight:700;margin-top:4px}.tile .d{font-size:1rem;color:var(--soft);margin-top:4px}
+.stars{font-size:1.5rem}
+.slide{display:none;animation:pop .35s}.slide.active{display:block}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:12px;height:12px;border-radius:50%;background:#cfd8ea}.dots span.on{background:var(--red)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.steps div{border-radius:18px;padding:14px;color:#fff;font-size:1.12rem}
+.steps b{display:block;font-size:1.3rem;margin-bottom:4px}
+.merke{border-left:8px solid var(--red);background:#fff4f4;border-radius:14px;padding:12px 16px;font-size:1.2rem;margin:10px 0}
+.huge{font-size:4.4rem;text-align:center;line-height:1}
+.bigstars{font-size:3.2rem;text-align:center;letter-spacing:6px}
+table{width:100%;border-collapse:collapse;font-size:1.05rem}th,td{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}th{background:#f3f6fb}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section id="s-start" class="screen active">
+  <div class="spacer"></div>
+  <div class="huge">🕵️📖</div>
+  <h1>Lese-Detektiv</h1>
+  <p class="center muted">Lies genau – und finde alle Spuren im Text!</p>
+  <div class="row" style="margin-top:22px">
+    <button class="btn blue" onclick="startIntro()">📖 Einführung</button>
+    <button class="btn red" onclick="show('s-name')">🎮 Spielen</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="row"><button class="btn small" onclick="openTeacher()">👩‍🏫 Ergebnisse auf diesem Gerät</button></div>
+</section>
+
+<!-- EINFÜHRUNG -->
+<section id="s-intro" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><div class="dots" id="dots"></div><div class="spacer"></div></div>
+
+  <div class="slide card" data-s="0">
+    <h2>🕵️ So arbeitet ein Lese-Detektiv</h2>
+    <div class="steps">
+      <div style="background:var(--violet)"><b>1. 🔮 Vermuten</b>Lies den Titel. Worum geht es wohl?</div>
+      <div style="background:var(--blue)"><b>2. 📖 Lesen</b>Lies den Text in Ruhe – am besten zweimal.</div>
+      <div style="background:var(--orange)"><b>3. 🔍 Spuren suchen</b>Bei jeder Frage: Wo steht das im Text?</div>
+      <div style="background:var(--green)"><b>4. ✅ Beweisen</b>Deine Antwort muss zum Text passen.</div>
+    </div>
+  </div>
+
+  <div class="slide card" data-s="1">
+    <h2>🔍 Steht es im Text – oder muss ich nachdenken?</h2>
+    <div class="stmt" id="demoText"></div>
+    <div class="row">
+      <button class="btn" onclick="demo(1)">❓ Welche Farbe hat die Mütze?</button>
+      <button class="btn" onclick="demo(2)">❓ Wie fühlt sich Paul?</button>
+    </div>
+    <div class="teacher" id="demoInfo">Tippe auf eine Frage.</div>
+  </div>
+
+  <div class="slide card" data-s="2">
+    <h2>🧩 Die Aufgaben im Spiel</h2>
+    <div class="steps">
+      <div style="background:var(--green)"><b>✅❌ Richtig oder falsch?</b>Stimmt der Satz mit dem Text überein?</div>
+      <div style="background:var(--red)"><b>✏️ Verbessern</b>Finde das falsche Wort und verbessere es.</div>
+      <div style="background:var(--blue)"><b>🔢 Reihenfolge</b>Was passiert zuerst, was danach?</div>
+      <div style="background:var(--orange)"><b>❓ Fragen</b>Wer? Wo? Wann? Warum?</div>
+      <div style="background:var(--violet)"><b>👉 Beweisen</b>Tippe auf den Satz im Text, der es zeigt.</div>
+      <div style="background:#c99700"><b>📚 Wörter</b>Was bedeutet das Wort hier?</div>
+    </div>
+  </div>
+
+  <div class="slide card" data-s="3">
+    <h2>🆘 Hilfen</h2>
+    <div class="steps">
+      <div style="background:var(--blue)"><b>🔊 Vorlesen</b>Das iPad liest dir den Text vor.</div>
+      <div style="background:#c99700"><b>💡 Tipp</b>Du bekommst einen Hinweis – ohne Punktabzug.</div>
+      <div style="background:var(--green)"><b>🔁 2. Versuch</b>Nach einem Fehler darfst du nochmal.</div>
+      <div style="background:var(--violet)"><b>📍 Hier steht es</b>Nach jeder Frage zeigt dir das Spiel die Stelle im Text.</div>
+    </div>
+    <div class="merke">Es gibt <b>3 Niveaus</b>: ⭐ kurze Geschichte · ⭐⭐ Sachtext · ⭐⭐⭐ längere Geschichte zum Nachdenken.</div>
+    <div class="row"><button class="btn red" onclick="show('s-name')">🎮 Los geht's!</button></div>
+  </div>
+
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="prevBtn" onclick="slide(-1)">⬅️ Zurück</button>
+    <button class="btn blue" id="nextBtn" onclick="slide(1)">Weiter ➡️</button>
+  </div>
+</section>
+
+<!-- NAME -->
+<section id="s-name" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button></div>
+  <h2>Wer spielt? 👋</h2>
+  <div class="card center" style="max-width:520px;margin:10px auto">
+    <input id="nameInput" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="Dein Vorname"
+      style="font:inherit;font-size:1.8rem;width:100%;padding:12px 16px;border:3px solid #c9d2e3;border-radius:16px;text-align:center">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="takeName()">Weiter ➡️</button></div>
+  </div>
+</section>
+
+<!-- NIVEAU -->
+<section id="s-menu" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-name')">⬅️</button><div class="spacer"></div><span class="pill" id="menuName"></span></div>
+  <h2>Wähle dein Niveau</h2>
+  <div class="grid" id="lvlGrid"></div>
+</section>
+
+<!-- VOR DEM LESEN + LESEN -->
+<section id="s-read" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-menu')">⬅️</button><div class="spacer"></div><span class="pill" id="readLvl"></span></div>
+  <div class="card" id="preBox"></div>
+  <div class="card" id="readBox" style="display:none">
+    <h3 id="readTitle" style="font-size:1.6rem;margin:0 0 8px"></h3>
+    <div class="story" id="readStory"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="readText()">🔊 Vorlesen</button>
+      <button class="btn green" onclick="startTasks()">✔ Ich habe den Text gelesen</button>
+    </div>
+  </div>
+</section>
+
+<!-- AUFGABEN -->
+<section id="s-game" class="screen">
+  <div class="topbar">
+    <button class="btn small" onclick="abortGame()">✖</button>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="pill" id="score">⭐ 0</span>
+  </div>
+  <div class="play">
+    <div class="card textcard" id="textCard">
+      <h3><span id="tcTitle"></span><span class="spacer"></span>
+        <button class="btn small" onclick="readText()">🔊</button>
+        <button class="btn small" id="toggleText" onclick="toggleText()">🙈</button></h3>
+      <div class="story" id="story"></div>
+    </div>
+    <div class="card">
+      <span class="kind" id="kind"></span> <span class="muted" id="count"></span>
+      <div class="task" id="task"></div>
+      <div id="stage"></div>
+      <div class="tip" id="tip"></div>
+      <div class="feedback" id="fb"></div>
+      <div class="row" id="actions" style="justify-content:flex-start"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ENDE -->
+<section id="s-end" class="screen">
+  <div class="spacer"></div>
+  <div class="card center">
+    <div class="huge" id="endIco">🏆</div>
+    <h2 id="endName"></h2>
+    <div class="bigstars" id="endStars"></div>
+    <p style="font-size:1.9rem;font-weight:700;margin:0" id="endPts"></p>
+    <p class="muted" id="endInfo"></p>
+    <div class="teacher" id="endTip" style="text-align:left"></div>
+    <p id="endSent" style="font-size:1.15rem;font-weight:700"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn green" onclick="startLevel(state.lvl)">🔁 Nochmal</button>
+      <button class="btn blue" onclick="show('s-menu')">📚 Anderes Niveau</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- LEHRERIN -->
+<section id="s-teacher" class="screen">
+  <div class="topbar"><button class="btn small" onclick="show('s-start')">🏠</button><div class="spacer"></div><button class="btn small" onclick="clearResults()">🗑 Alle löschen</button></div>
+  <h2>👩‍🏫 Ergebnisse auf diesem Gerät</h2>
+  <p class="center muted">Alle Ergebnisse von allen iPads stehen in deiner Google-Tabelle.</p>
+  <div class="card" id="resTable"></div>
+</section>
+
+<script>
+/* ================== TEXTE & AUFGABEN ==================
+   Satznummern (ref) zählen ab 1. Bei Auswahlfragen ist die ERSTE Antwort die richtige.
+   Typen: vor (Vermutung, ohne Punkte) · rf (richtig/falsch) · mc (Frage) · wort (Wortbedeutung)
+          fix (falsches Wort verbessern) · order (Reihenfolge) · beleg (Satz im Text antippen) · meinung (ohne Punkte) */
+const LEVELS={
+1:{ico:"⭐",name:"Niveau 1",titel:"Der verlorene Handschuh",emo:"🧤",art:"Kurze Geschichte",
+ text:[
+  ["Es ist Montag.","Draußen liegt viel Schnee.","Lea zieht ihre Jacke, ihre Mütze und ihre roten Handschuhe an.","Dann geht sie mit ihrem Bruder Tom zur Schule."],
+  ["Unterwegs bauen die beiden einen kleinen Schneemann.","Er bekommt zwei Steine als Augen und einen Ast als Arm."],
+  ["In der Schule merkt Lea: Ein Handschuh fehlt!","Sie ist traurig, denn ihre Oma hat die Handschuhe gestrickt."],
+  ["Nach der Schule suchen Lea und Tom den Handschuh.","Da sehen sie den Schneemann.","Der rote Handschuh steckt auf seinem Ast!","Lea lacht: „Jetzt friert der Schneemann nicht mehr.“"]
+ ],
+ tasks:[
+  {t:"vor",q:"Lies nur den Titel: „Der verlorene Handschuh“. Worum geht es wohl?",opts:["Jemand sucht einen Handschuh.","Jemand kauft neue Schuhe.","Jemand macht eine Reise."]},
+  {t:"rf",s:"Es ist Freitag.",a:false,ref:[1],fix:"Es ist Montag."},
+  {t:"rf",s:"Lea geht mit ihrem Bruder zur Schule.",a:true,ref:[4]},
+  {t:"mc",q:"Welche Farbe haben Leas Handschuhe?",opts:["rot","blau","grün"],ref:[3]},
+  {t:"fix",s:"Unterwegs bauen die beiden eine kleine Schneeburg.",wrong:"Schneeburg",right:"Schneemann",choices:["Schneemann","Schlitten","Schneeball"],ref:[5],full:"Unterwegs bauen die beiden einen kleinen Schneemann."},
+  {t:"mc",q:"Wer hat die Handschuhe gestrickt?",opts:["die Oma","die Mutter","Tom"],ref:[8]},
+  {t:"beleg",q:"Lea ist traurig. Warum? Tippe auf den Satz im Text, der es erklärt.",ref:[8]},
+  {t:"fix",s:"Nach der Schule suchen Lea und Mia den Handschuh.",wrong:"Mia",right:"Tom",choices:["Tom","Oma","Papa"],ref:[9],full:"Nach der Schule suchen Lea und Tom den Handschuh."},
+  {t:"order",q:"Bringe die Geschichte in die richtige Reihenfolge.",items:["Lea zieht ihre Handschuhe an.","Lea und Tom bauen einen Schneemann.","Lea merkt, dass ein Handschuh fehlt.","Sie finden den Handschuh am Schneemann."]},
+  {t:"mc",q:"Wo ist der Handschuh am Ende?",opts:["am Ast des Schneemanns","in der Schultasche","bei der Oma"],ref:[11]},
+  {t:"meinung",q:"Wie hat dir die Geschichte gefallen?",opts:["😍 Sehr gut","🙂 Gut","😐 Es geht"]}
+ ]},
+2:{ico:"⭐⭐",name:"Niveau 2",titel:"Der Igel im Winter",emo:"🦔",art:"Sachtext",
+ text:[
+  ["Igel sind kleine Tiere mit vielen Stacheln.","Ein erwachsener Igel hat etwa 7000 Stacheln auf dem Rücken."],
+  ["Im Herbst frisst der Igel sehr viel.","Er frisst Käfer, Würmer und Schnecken.","So bekommt er unter der Haut ein dickes Fettpolster."],
+  ["Wenn es draußen kalt wird, baut der Igel ein Nest aus Blättern.","Dort hält er seinen Winterschlaf.","Der Winterschlaf dauert ungefähr von November bis März."],
+  ["Während des Winterschlafs schlägt sein Herz ganz langsam.","Der Igel frisst im Winter nichts.","Er lebt von seinem Fettpolster."],
+  ["Wenn du im Winter einen Igel findest, darfst du ihn nicht wecken.","Im Frühling wacht der Igel auf und sucht sofort Futter."]
+ ],
+ tasks:[
+  {t:"vor",q:"Lies den Titel: „Der Igel im Winter“. Was für ein Text ist das wohl?",opts:["Ein Sachtext: Er erklärt, wie Igel leben.","Ein Märchen mit einer Prinzessin.","Ein Rezept für einen Kuchen."]},
+  {t:"rf",s:"Ein erwachsener Igel hat etwa 700 Stacheln.",a:false,ref:[2],fix:"Ein Igel hat etwa 7000 Stacheln."},
+  {t:"rf",s:"Im Winter frisst der Igel nichts.",a:true,ref:[10]},
+  {t:"mc",q:"Woraus baut der Igel sein Nest?",opts:["aus Blättern","aus Steinen","aus Schnee"],ref:[6]},
+  {t:"wort",q:"Was ist ein „Fettpolster“?",opts:["eine dicke Schicht Fett im Körper","ein weiches Kissen im Nest","eine Decke aus Blättern"],ref:[5],tipp:"Lies Satz 5 und Satz 11: Wovon lebt der Igel im Winter?"},
+  {t:"fix",s:"Im Herbst frisst der Igel sehr wenig.",wrong:"wenig",right:"viel",choices:["viel","schnell","langsam"],ref:[3],full:"Im Herbst frisst der Igel sehr viel."},
+  {t:"fix",s:"Der Winterschlaf dauert ungefähr von November bis Mai.",wrong:"Mai",right:"März",choices:["März","Juli","Dezember"],ref:[8],full:"Der Winterschlaf dauert ungefähr von November bis März."},
+  {t:"mc",q:"Warum frisst der Igel im Herbst so viel?",opts:["Damit er im Winter von seinem Fett leben kann.","Weil er Käfer besonders gern mag.","Weil es im Herbst sehr warm ist."],ref:[5,11],tipp:"Diese Antwort steht nicht in einem einzigen Satz. Verbinde Satz 5 und Satz 11."},
+  {t:"beleg",q:"Was sollst du tun, wenn du im Winter einen Igel findest? Tippe auf den Satz im Text.",ref:[12]},
+  {t:"order",q:"Was macht der Igel nacheinander? Bringe es in die richtige Reihenfolge.",items:["Er frisst sich ein Fettpolster an.","Er baut ein Nest aus Blättern.","Er hält Winterschlaf.","Er wacht auf und sucht Futter."]},
+  {t:"mc",q:"Welcher Satz fasst den Text am besten zusammen?",opts:["Der Igel frisst sich im Herbst dick und schläft im Winter in einem Nest.","Igel haben Stacheln und fressen Schnecken.","Man darf Igel nicht wecken."],ref:[],tipp:"Eine Zusammenfassung sagt das Wichtigste vom ganzen Text – nicht nur ein Detail."},
+  {t:"meinung",q:"Was hast du Neues gelernt?",opts:["🦔 Wie lange der Winterschlaf dauert","🍂 Woraus das Nest ist","🤔 Ich wusste schon alles"]}
+ ]},
+3:{ico:"⭐⭐⭐",name:"Niveau 3",titel:"Ein Geschenk für Herrn Weber",emo:"🍪",art:"Längere Geschichte",
+ text:[
+  ["Jedes Jahr im Dezember sucht sich die Klasse ein Weihnachtsprojekt aus.","Dieses Jahr hat Ben eine Idee: „Wir backen Plätzchen für Herrn Weber!“","Herr Weber ist der alte Nachbar der Schule.","Er wohnt allein, denn seine Familie lebt weit weg in Kanada."],
+  ["Am Dienstag backen die Kinder in der Schulküche.","Lina rührt den Teig, Jonas sticht Sterne aus und Sara verziert sie mit Zuckerguss.","Leider vergisst Max ein Blech im Ofen.","Die Plätzchen werden ganz schwarz.","Max schaut auf den Boden und sagt kein Wort.","„Das macht nichts“, sagt die Lehrerin, „wir haben noch genug Teig.“"],
+  ["Am Freitag klingeln die Kinder bei Herrn Weber.","Er öffnet die Tür nur einen kleinen Spalt.","Doch als er die Kinder mit der Dose sieht, öffnet er die Tür ganz weit.","Seine Augen glänzen.","„Seit Jahren hat mir niemand mehr etwas geschenkt“, sagt er leise.","Dann holt er eine alte Gitarre und spielt ein Weihnachtslied.","Die Kinder singen mit."],
+  ["Auf dem Rückweg sagt Max: „Das war das beste Projekt von allen.“"]
+ ],
+ tasks:[
+  {t:"vor",q:"Lies den Titel: „Ein Geschenk für Herrn Weber“. Was vermutest du?",opts:["Jemand macht Herrn Weber eine Freude.","Herr Weber hat Geburtstag im Sommer.","Herr Weber verliert sein Geschenk."]},
+  {t:"rf",s:"Herr Weber wohnt mit seiner Familie zusammen.",a:false,ref:[4],fix:"Er wohnt allein, seine Familie lebt in Kanada."},
+  {t:"rf",s:"Die Kinder backen am Freitag.",a:false,ref:[5],fix:"Sie backen am Dienstag. Am Freitag bringen sie die Plätzchen."},
+  {t:"fix",s:"Lina sticht Sterne aus.",wrong:"Lina",right:"Jonas",choices:["Jonas","Sara","Max"],ref:[6],full:"Jonas sticht Sterne aus."},
+  {t:"mc",q:"Warum werden Plätzchen schwarz?",opts:["Max vergisst ein Blech im Ofen.","Sara nimmt zu viel Zuckerguss.","Der Ofen ist kaputt."],ref:[7]},
+  {t:"mc",q:"Wie fühlt sich Max, als die Plätzchen schwarz sind?",opts:["Er schämt sich.","Er ist wütend auf Lina.","Er ist stolz."],ref:[9],tipp:"Das steht nicht direkt im Text. Lies Satz 9: Was macht Max? Was zeigt das?"},
+  {t:"beleg",q:"Woran merkst du, dass Max sich schlecht fühlt? Tippe auf den passenden Satz im Text.",ref:[9]},
+  {t:"wort",q:"Was bedeutet „verziert“ in Satz 6?",opts:["schön geschmückt","klein geschnitten","schnell gegessen"],ref:[6],tipp:"Mit Zuckerguss macht man die Sterne …?"},
+  {t:"mc",q:"Warum öffnet Herr Weber die Tür zuerst nur einen kleinen Spalt?",opts:["Er weiß noch nicht, wer klingelt, und ist vorsichtig.","Er mag keine Kinder.","Die Tür ist kaputt."],ref:[12,13]},
+  {t:"mc",q:"„Seine Augen glänzen.“ Was zeigt dieser Satz?",opts:["Herr Weber ist gerührt und freut sich sehr.","Herr Weber hat Schnupfen.","Herr Weber ist müde."],ref:[14,15]},
+  {t:"fix",s:"Herr Weber holt eine alte Flöte und spielt ein Weihnachtslied.",wrong:"Flöte",right:"Gitarre",choices:["Gitarre","Trommel","Geige"],ref:[16],full:"Herr Weber holt eine alte Gitarre und spielt ein Weihnachtslied."},
+  {t:"order",q:"Bringe die Geschichte in die richtige Reihenfolge.",items:["Ben hat eine Idee für das Weihnachtsprojekt.","Die Kinder backen in der Schulküche.","Ein Blech Plätzchen wird schwarz.","Die Kinder klingeln bei Herrn Weber.","Herr Weber spielt Gitarre und alle singen."]},
+  {t:"mc",q:"Welcher Satz fasst die Geschichte am besten zusammen?",opts:["Eine Klasse backt Plätzchen für einen einsamen Nachbarn und macht ihm eine große Freude.","Max vergisst Plätzchen im Ofen.","Herr Weber hat eine alte Gitarre."],ref:[],tipp:"Eine Zusammenfassung erzählt das Wichtigste der ganzen Geschichte."},
+  {t:"meinung",q:"Wie findest du die Idee der Klasse?",opts:["💖 Super – das möchte ich auch machen!","🙂 Gut","🤔 Ich hätte eine andere Idee"]}
+ ]}
+};
+const KIND={vor:"🔮 Vermuten",rf:"✅❌ Richtig oder falsch?",mc:"❓ Frage",wort:"📚 Wort verstehen",fix:"✏️ Verbessern",order:"🔢 Reihenfolge",beleg:"👉 Beweisen",meinung:"💬 Deine Meinung"};
+const KEY="lesedetektiv-ergebnisse";
+
+/* ================== Hilfen ================== */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);stopSpeak();}
+function speak(t){try{stopSpeak();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel();}catch(e){}}
+function allSent(L){return L.text.flat();}
+function storyHTML(L){let n=0;return L.text.map(p=>'<p>'+p.map(s=>{n++;return `<span class="sent" data-i="${n}"><span class="nr">${n}</span>${esc(s)}</span>`;}).join(' ')+'</p>').join('');}
+function readText(){const L=LEVELS[state.lvl];speak(L.titel+'. '+allSent(L).join(' '));}
+
+/* ================== Einführung ================== */
+let cur=0;const SLIDES=4;
+function startIntro(){cur=0;renderSlide();show('s-intro');}
+function slide(d){cur=Math.max(0,Math.min(SLIDES-1,cur+d));renderSlide();}
+function renderSlide(){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('active',+s.dataset.s===cur));
+  $('dots').innerHTML=Array.from({length:SLIDES},(_,i)=>`<span class="${i===cur?'on':''}"></span>`).join('');
+  $('prevBtn').style.visibility=cur===0?'hidden':'visible';$('nextBtn').style.visibility=cur===SLIDES-1?'hidden':'visible';
+  if(cur===1){$('demoText').innerHTML='<span class="sent" data-i="1">Paul setzt seine blaue Mütze auf.</span> <span class="sent" data-i="2">Er lacht und springt in den frischen Schnee.</span>';$('demoInfo').textContent='Tippe auf eine Frage.';}
+}
+function demo(n){
+  document.querySelectorAll('#demoText .sent').forEach(s=>s.classList.toggle('hl',+s.dataset.i===n));
+  $('demoInfo').innerHTML=n===1?'🔍 <b>Blau.</b> Das <b>steht direkt</b> im Text. Du musst nur die Stelle finden.'
+   :'🧠 <b>Fröhlich.</b> Das Wort „fröhlich“ steht <b>nicht</b> im Text. Aber Paul <b>lacht und springt</b> – daran erkennst du es. Das nennt man <b>zwischen den Zeilen lesen</b>.';
+}
+
+/* ================== Name & Niveau ================== */
+const state={name:"",lvl:1,i:0,pts:0,max:0,tries:0,meinung:"",vor:"",wrongKinds:{}};
+function takeName(){const n=$('nameInput').value.trim().replace(/\s+/g,' ');
+  if(n.length<2){$('nameInput').style.borderColor='var(--red)';$('nameInput').focus();return;}
+  state.name=cap(n);$('nameInput').style.borderColor='';$('menuName').textContent='👤 '+state.name;show('s-menu');}
+function buildMenu(){
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')takeName();});
+  $('lvlGrid').innerHTML='';
+  Object.entries(LEVELS).forEach(([k,L])=>{const b=document.createElement('button');b.className='tile';
+    b.innerHTML=`<div class="ico">${L.emo}</div><div class="stars">${L.ico}</div><div class="t">${esc(L.titel)}</div><div class="d">${L.name} · ${L.art} · ${allSent(L).length} Sätze</div>`;
+    b.onclick=()=>startLevel(+k);$('lvlGrid').appendChild(b);});
+}
+
+/* ================== Vor dem Lesen & Lesen ================== */
+function startLevel(lvl){
+  state.lvl=lvl;state.i=0;state.pts=0;state.tries=0;state.meinung="";state.vor="";state.wrongKinds={};
+  const L=LEVELS[lvl];
+  state.max=L.tasks.filter(t=>t.t!=='vor'&&t.t!=='meinung').length;
+  $('readLvl').textContent=L.ico+' '+L.name;
+  const v=L.tasks.find(t=>t.t==='vor');
+  $('preBox').style.display='';$('readBox').style.display='none';
+  $('preBox').innerHTML=`<span class="kind">${KIND.vor}</span><div class="huge" style="margin:10px 0">${L.emo}</div>
+    <h2>„${esc(L.titel)}“</h2><div class="task">${esc(v.q)}</div><div class="options" id="preOpts"></div><div class="teacher" id="preInfo" style="display:none"></div>`;
+  shuffle(v.opts).forEach(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o;
+    b.onclick=()=>{state.vor=o;$('preOpts').querySelectorAll('.btn').forEach(x=>{x.disabled=true;x.classList.toggle('sel',x===b);});
+      $('preInfo').style.display='';$('preInfo').innerHTML='🔮 Gut vermutet! Ob du recht hast, merkst du beim Lesen.<div class="row" style="margin-top:10px;justify-content:flex-start"><button class="btn blue" onclick="toRead()">📖 Jetzt lesen</button></div>';};
+    $('preOpts').appendChild(b);});
+  show('s-read');
+}
+function toRead(){const L=LEVELS[state.lvl];$('preBox').style.display='none';$('readBox').style.display='';
+  $('readTitle').textContent=L.emo+' '+L.titel;$('readStory').innerHTML=storyHTML(L);window.scrollTo(0,0);}
+function startTasks(){
+  const L=LEVELS[state.lvl];stopSpeak();
+  $('tcTitle').textContent=L.emo+' '+L.titel;$('story').innerHTML=storyHTML(L);$('textCard').classList.remove('hidden');$('toggleText').textContent='🙈';
+  state.list=L.tasks.filter(t=>t.t!=='vor');state.i=0;$('score').textContent='⭐ 0';show('s-game');nextTask();
+}
+function toggleText(){const c=$('textCard');c.classList.toggle('hidden');$('toggleText').textContent=c.classList.contains('hidden')?'📖':'🙈';}
+
+/* ================== Aufgaben ================== */
+function nextTask(){
+  if(state.i>=state.list.length)return finish();
+  const T=state.list[state.i];state.cur=T;state.tries=0;
+  $('prog').style.width=(state.i/state.list.length*100)+'%';
+  $('kind').textContent=KIND[T.t];$('count').textContent=`· Aufgabe ${state.i+1} von ${state.list.length}`;
+  $('stage').innerHTML='';$('actions').innerHTML='';$('fb').textContent='';$('fb').className='feedback';$('tip').classList.remove('show');
+  clearMarks();
+  ({rf:tRF,mc:tMC,wort:tMC,fix:tFix,order:tOrder,beleg:tBeleg,meinung:tMeinung})[T.t](T);
+  if(window.innerWidth<900)window.scrollTo({top:0,behavior:'smooth'});
+}
+function clearMarks(){const st=$('story');st.classList.remove('tap');st.querySelectorAll('.sent').forEach(s=>{s.classList.remove('hl','bad');s.onclick=null;});}
+function markRef(ref){if(!ref||!ref.length)return;$('textCard').classList.remove('hidden');
+  ref.forEach(i=>{const s=$('story').querySelector(`.sent[data-i="${i}"]`);if(s)s.classList.add('hl');});
+  const first=$('story').querySelector(`.sent[data-i="${ref[0]}"]`);if(first&&window.innerWidth>=900)first.scrollIntoView({block:'center',behavior:'smooth'});}
+function praise(){return pick(["Super! 🎉","Richtig! ⭐","Toll gemacht! 👏","Prima, Detektiv! 🕵️","Genau! 💪"]);}
+function hintText(){const T=state.cur;
+  if(T.tipp)return'💡 '+T.tipp;
+  if(T.t==='order')return'💡 Suche jeden Satz im Text. Was steht weiter oben, was weiter unten?';
+  if(T.t==='beleg')return'💡 Lies die Frage noch einmal. Suche Wörter aus der Frage im Text.';
+  if(T.ref&&T.ref.length)return`💡 Lies noch einmal genau Satz ${T.ref.join(' und ')}.`;
+  return'💡 Lies den Text noch einmal in Ruhe.';}
+function showTip(){$('tip').innerHTML=hintText();$('tip').classList.add('show');}
+function addTipBtn(){const b=document.createElement('button');b.className='btn small yellow';b.textContent='💡 Tipp';b.onclick=showTip;$('actions').appendChild(b);}
+function good(extra){if(state.tries===0){state.pts++;$('score').textContent='⭐ '+state.pts;}
+  $('fb').className='feedback ok';$('fb').innerHTML=praise()+(extra?`<div class="teacher" style="font-weight:400;color:var(--ink)">${extra}</div>`:'');
+  markRef(state.cur.ref);if(state.cur.ref&&state.cur.ref.length)$('fb').innerHTML+=`<div class="muted" style="font-size:1.05rem;font-weight:400">📍 Im Text gelb markiert: hier steht es.</div>`;nextBtn();}
+function bad(solution){state.tries++;state.wrongKinds[state.cur.t]=(state.wrongKinds[state.cur.t]||0)+1;
+  if(state.tries===1){$('fb').className='feedback no';$('fb').textContent='Noch nicht. Schau noch einmal in den Text! 🔁';showTip();return false;}
+  $('fb').className='feedback no';$('fb').innerHTML='Die richtige Antwort: '+solution;markRef(state.cur.ref);nextBtn();return true;}
+function nextBtn(){$('actions').innerHTML='';const b=document.createElement('button');b.className='btn blue';
+  b.textContent=state.i<state.list.length-1?'Weiter ➡️':'Zum Ergebnis 🏆';b.onclick=()=>{state.i++;nextTask();};$('actions').appendChild(b);}
+function choiceList(opts,correct,cls,onRight,solution){
+  const og=document.createElement('div');og.className='options '+(cls||'');let locked=false;
+  const btns=opts.map(o=>{const b=document.createElement('button');b.className='btn';b.innerHTML=o.label;b.dataset.v=o.val;
+    b.onclick=()=>{if(locked)return;
+      if(o.val===correct){locked=true;b.classList.add('right');onRight();}
+      else{b.classList.add('bad');b.disabled=true;if(bad(solution)){locked=true;btns.find(x=>x.dataset.v===correct).classList.add('right');}}};
+    og.appendChild(b);return b;});
+  $('stage').appendChild(og);addTipBtn();
+}
+// Richtig / falsch
+function tRF(T){
+  $('task').textContent='Stimmt dieser Satz mit dem Text überein?';
+  $('stage').innerHTML=`<div class="stmt">„${esc(T.s)}“</div>`;
+  choiceList([{label:'✅ Richtig',val:'r'},{label:'❌ Falsch',val:'f'}],T.a?'r':'f','two',
+    ()=>good(T.a?'':`Im Text steht: <b>${esc(T.fix)}</b>`),(T.a?'<b>Richtig</b>':`<b>Falsch</b> – ${esc(T.fix)}`));
+}
+// Frage / Wortbedeutung
+function tMC(T){
+  $('task').textContent=T.q;
+  choiceList(shuffle(T.opts).map(o=>({label:esc(o),val:o})),T.opts[0],'',()=>good(),`<b>${esc(T.opts[0])}</b>`);
+}
+// Verbessern: 1. falsches Wort antippen, 2. richtiges Wort wählen
+function tFix(T){
+  $('task').innerHTML='In diesem Satz ist <b>ein Wort falsch</b>. Tippe auf das falsche Wort.';
+  const words=T.s.split(' ');
+  $('stage').innerHTML=`<div class="stmt" id="fixS">${words.map((w,i)=>`<span class="word" data-i="${i}">${esc(w)}</span>`).join(' ')}</div><div id="fix2"></div>`;
+  addTipBtn();
+  let step=1,missed=false;
+  const clean=w=>w.replace(/[.,!?„“]/g,'');
+  $('fixS').querySelectorAll('.word').forEach(el=>el.onclick=()=>{
+    if(step!==1)return;
+    if(clean(el.textContent)===T.wrong){el.classList.add('picked');step=2;$('fb').textContent='';$('fb').className='feedback';askRight(el);}
+    else{el.classList.add('isWrong');setTimeout(()=>el.classList.remove('isWrong'),700);
+      state.tries++;state.wrongKinds.fix=(state.wrongKinds.fix||0)+1;missed=true;
+      if(state.tries===1){$('fb').className='feedback no';$('fb').textContent='Dieses Wort stimmt. Vergleiche den Satz mit dem Text! 🔁';showTip();}
+      else{const w=[...$('fixS').querySelectorAll('.word')].find(x=>clean(x.textContent)===T.wrong);w.classList.add('picked');step=2;
+        $('fb').className='feedback info';$('fb').innerHTML=`Das falsche Wort ist <b>${esc(T.wrong)}</b>.`;askRight(w);}}
+  });
+  function askRight(el){
+    $('task').innerHTML=`Richtig! Welches Wort muss statt <b>„${esc(T.wrong)}“</b> stehen?`;
+    const box=$('fix2');const og=document.createElement('div');og.className='options two';let locked=false,triesB=0;
+    const btns=shuffle(T.choices).map(c=>{const b=document.createElement('button');b.className='btn';b.textContent=c;
+      b.onclick=()=>{if(locked)return;
+        if(c===T.right){locked=true;b.classList.add('right');el.textContent=T.right+(T.s.trim().endsWith(T.wrong+'.')?'.':'');el.className='word fixed';
+          if(triesB>0||missed)state.tries=Math.max(state.tries,1);good(`Der richtige Satz: <b>${esc(T.full)}</b>`);}
+        else{b.classList.add('bad');b.disabled=true;triesB++;state.wrongKinds.fix=(state.wrongKinds.fix||0)+1;
+          if(triesB===1){$('fb').className='feedback no';$('fb').textContent='Noch nicht. Was steht im Text? 🔁';state.tries=Math.max(state.tries,1);showTip();}
+          else{locked=true;btns.find(x=>x.textContent===T.right).classList.add('right');el.textContent=T.right+(T.s.trim().endsWith(T.wrong+'.')?'.':'');el.className='word fixed';
+            $('fb').className='feedback no';$('fb').innerHTML=`Richtig ist: <b>${esc(T.full)}</b>`;markRef(T.ref);nextBtn();}}};
+      og.appendChild(b);return b;});
+    box.appendChild(og);
+  }
+}
+// Reihenfolge: nacheinander antippen
+function tOrder(T){
+  $('task').textContent=T.q+' Tippe die Sätze nacheinander an.';
+  const order=[];const items=shuffle(T.items.map((s,i)=>({s,i})));
+  const list=document.createElement('div');list.className='orderList';
+  const btns=items.map(it=>{const b=document.createElement('button');b.className='btn';b.innerHTML=`<span class="badge"></span><span>${esc(it.s)}</span>`;
+    b.onclick=()=>{if(b.disabled)return;const k=order.indexOf(it.i);
+      if(k>=0){order.splice(k,1);}else order.push(it.i);render();};list.appendChild(b);return {b,it};});
+  function render(){btns.forEach(({b,it})=>{const k=order.indexOf(it.i);const bd=b.querySelector('.badge');bd.textContent=k>=0?k+1:'';bd.classList.toggle('on',k>=0);});
+    chk.style.display=order.length===T.items.length?'':'none';}
+  $('stage').appendChild(list);
+  const chk=document.createElement('button');chk.className='btn green';chk.textContent='✔ Prüfen';
+  chk.onclick=()=>{const ok=order.every((v,k)=>v===k);
+    if(ok){btns.forEach(({b})=>{b.disabled=true;b.classList.add('right');});good('Super – so ist die Reihenfolge im Text.');}
+    else{const firstWrong=order.findIndex((v,k)=>v!==k);
+      if(!bad(showOrder())){$('fb').innerHTML+=`<br><span style="font-size:1.05rem">Die ersten ${firstWrong} ${firstWrong===1?'Satz ist':'Sätze sind'} richtig. Tippe die anderen an, um sie neu zu ordnen.</span>`;
+        // falsche ab firstWrong zurücksetzen
+        order.splice(firstWrong);render();}
+      else{btns.forEach(({b,it})=>{b.disabled=true;b.querySelector('.badge').textContent=it.i+1;});
+        const sorted=btns.slice().sort((a,b)=>a.it.i-b.it.i);sorted.forEach(({b})=>list.appendChild(b));chk.remove();}}};
+  $('actions').appendChild(chk);addTipBtn();render();
+  function showOrder(){return '<ol style="font-weight:400;margin:6px 0">'+T.items.map(s=>`<li>${esc(s)}</li>`).join('')+'</ol>';}
+}
+// Beweisen: Satz im Text antippen
+function tBeleg(T){
+  $('task').textContent=T.q;
+  $('stage').innerHTML=`<div class="teacher">👉 Tippe im <b>Text</b> auf den richtigen Satz.${window.innerWidth<900?' (Der Text ist oben.)':''}</div>`;
+  $('textCard').classList.remove('hidden');$('toggleText').textContent='🙈';
+  const st=$('story');st.classList.add('tap');let locked=false;
+  st.querySelectorAll('.sent').forEach(s=>s.onclick=()=>{if(locked)return;
+    st.querySelectorAll('.sent').forEach(x=>x.classList.remove('bad'));
+    if(T.ref.includes(+s.dataset.i)){locked=true;st.classList.remove('tap');good('Genau dieser Satz beweist es.');}
+    else{s.classList.add('bad');if(bad(`Satz ${T.ref.join(' / ')}`)){locked=true;st.classList.remove('tap');}}});
+  if(window.innerWidth<900)setTimeout(()=>$('textCard').scrollIntoView({behavior:'smooth'}),200);
+  addTipBtn();
+}
+// Meinung (ohne Punkte)
+function tMeinung(T){
+  $('task').textContent=T.q;
+  const og=document.createElement('div');og.className='options';
+  T.opts.forEach(o=>{const b=document.createElement('button');b.className='btn';b.textContent=o;
+    b.onclick=()=>{state.meinung=o;og.querySelectorAll('.btn').forEach(x=>{x.disabled=true;x.classList.toggle('sel',x===b);});
+      $('fb').className='feedback info';$('fb').textContent='Danke für deine Meinung! Hier gibt es kein Richtig oder Falsch. 💬';nextBtn();};og.appendChild(b);});
+  $('stage').appendChild(og);
+}
+
+/* ================== Ende & Ergebnisse ================== */
+const KIND_TIP={rf:'Vergleiche jeden Satz Wort für Wort mit dem Text.',mc:'Suche Wörter aus der Frage im Text – die Antwort steht oft in der Nähe.',wort:'Lies den Satz um das Wort herum. Der Zusammenhang verrät die Bedeutung.',
+ fix:'Lies den falschen Satz langsam und suche ihn im Text.',order:'Markiere im Text, wo jedes Ereignis steht.',beleg:'Suche die Stelle, die deine Antwort zeigt.'};
+function finish(){
+  stopSpeak();$('prog').style.width='100%';
+  const L=LEVELS[state.lvl],p=state.pts,m=state.max,q=p/m;
+  const stars=q>=.9?3:q>=.7?2:q>=.4?1:0;
+  $('endIco').textContent=['💪','🙂','😃','🏆'][stars];
+  $('endName').textContent=(stars>=2?'Super, ':'Gut gemacht, ')+state.name+'!';
+  $('endStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endPts').textContent=`${p} von ${m} Punkten`;
+  const datum=window.jetzt?jetzt():new Date().toLocaleString('de-DE');
+  $('endInfo').textContent=`${L.ico} ${L.name}: ${L.titel} · ${datum}`;
+  const worst=Object.entries(state.wrongKinds).sort((a,b)=>b[1]-a[1])[0];
+  $('endTip').innerHTML=worst&&KIND_TIP[worst[0]]?`👩‍🏫 <b>Tipp von deiner Lehrerin:</b> Bei „${KIND[worst[0]]}“ war es noch schwer. ${KIND_TIP[worst[0]]}`
+    :'👩‍🏫 <b>Toll gelesen!</b> '+(state.lvl<3?'Probier doch das nächste Niveau!':'Du bist ein echter Lese-Detektiv!');
+  const weak=worst?KIND[worst[0]].replace(/^[^\wÄÖÜäöü]+/,''):'';
+  const r={name:state.name,spiel:"Lese-Detektiv",thema:`${L.name}: ${L.titel}`,punkte:`${p} von ${m}`,geloest:weak?`schwer: ${weak}`:'alles gut',status:state.meinung?`Meinung: ${state.meinung}`:'fertig',datum};
+  try{const all=JSON.parse(localStorage.getItem(KEY)||'[]');all.push(r);localStorage.setItem(KEY,JSON.stringify(all));}catch(e){}
+  const el=$('endSent');
+  if(window.sendeErgebnis&&/^https?:$/.test(location.protocol)){el.style.color='var(--soft)';el.textContent='⏳ Ergebnis wird gesendet …';
+    sendeErgebnis(r).then(s=>{el.style.color=s?'var(--green)':'var(--red)';el.textContent=s?'✅ Ergebnis an die Lehrerin geschickt!':'⚠️ Senden hat nicht geklappt – zeig das Ergebnis der Lehrerin.';});}
+  else el.textContent='';
+  show('s-end');
+}
+function abortGame(){if(!confirm('Wirklich aufhören?'))return;
+  if(state.i>0&&window.sendeErgebnis){const L=LEVELS[state.lvl];
+    sendeErgebnis({name:state.name,spiel:"Lese-Detektiv",thema:`${L.name}: ${L.titel}`,punkte:`${state.pts} von ${state.max}`,status:`abgebrochen nach ${state.i} Aufgaben`});}
+  show('s-menu');}
+function openTeacher(){
+  let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  $('resTable').innerHTML=all.length?'<table><tr><th>Name</th><th>Niveau</th><th>Punkte</th><th>Schwierig</th><th>Datum</th></tr>'+
+    all.slice().reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.thema)}</td><td><b>${esc(r.punkte)}</b></td><td>${esc(r.geloest)}</td><td>${esc(r.datum)}</td></tr>`).join('')+'</table>'
+    :'<p class="center muted">Noch keine Ergebnisse auf diesem Gerät.</p>';
+  show('s-teacher');
+}
+function clearResults(){if(!confirm('Alle Ergebnisse auf diesem Gerät löschen?'))return;try{localStorage.removeItem(KEY);}catch(e){}openTeacher();}
+
+buildMenu();
+</script>
+</body>
+</html>

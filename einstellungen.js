@@ -12,6 +12,8 @@ window.SPIELE_EINSTELLUNGEN = {
       text: "Arbeitsmappe K7 – Nach der Schule" },
     { titel: "Satzglieder-Profi", fach: "Deutsch", ordner: "satzglieder", symbol: "🧱",
       text: "Subjekt, Prädikat, Objekte, Ort und Zeit" },
+    { titel: "Lese-Detektiv", fach: "Deutsch", ordner: "lesedetektiv", symbol: "🕵️",
+      text: "Leseverstehen in 3 Niveaus" },
     { titel: "Modalverben-Profi", fach: "Deutsch", ordner: "modalverben", symbol: "🦉",
       text: "dürfen, können, möchten, müssen, sollen, wollen" },
     { titel: "Nullen-Profi", fach: "Mathe", ordner: "nullen-profi", symbol: "0️⃣",
