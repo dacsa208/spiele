@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de travail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, comic-sticker classroom board; readable from the back row
+   IDEA: a board game — START square, coloured stations to tick off, trophy at the finish
+   PICTURE: the track of chunky outlined sticker cards, each with its own colour, progress bar and count
+   COLOUR and TYPE: sunny yellow dotted ground, rainbow station colours, black outlines; Fredoka + school print
+   LAYOUT: top bar, wrapping track across the 16:9 board; tap a card → sheet of names to tick */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffd94a,#1b1d22);--dot:light-dark(#f5c400,#262a31);--ink:light-dark(#1f1f1f,#f4f1e8);
+ --card:light-dark(#ffffff,#2a2e36);--soft:light-dark(#fff6cc,#23262c);--muted:light-dark(#5b5442,#b9b4a6);
+ --ol:light-dark(#1f1f1f,#0c0d10);--red:#ff5d5d;--green:#2fb36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:18px/1.35 "Druckschrift BY WOK","Andika",system-ui,sans-serif;overflow-x:clip;
+ background:var(--bg) radial-gradient(var(--dot) 3px,transparent 3.5px) 0 0/34px 34px}
+button{font:inherit;cursor:pointer;color:inherit}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:clamp(12px,1.6vw,24px) clamp(16px,3vw,48px) 0}
+#title{font:700 clamp(30px,3.6vw,64px)/1.05 "Fredoka","Andika",sans-serif;margin:0;flex:1 1 320px;outline:none;border-radius:12px;padding:2px 8px;text-wrap:balance}
+#date{font:500 clamp(18px,1.6vw,28px) "Fredoka",sans-serif;background:var(--card);border:3px solid var(--ol);border-radius:999px;padding:4px 16px;white-space:nowrap;transform:rotate(-2deg)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:50px;padding:0 18px;border-radius:14px;border:3px solid var(--ol);background:var(--card);font-weight:700;font-size:17px;box-shadow:3px 3px 0 var(--ol)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ol)}
+.btn.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:4px solid #1c7ed6;outline-offset:3px}
+main{padding:clamp(16px,2.4vw,40px) clamp(16px,3vw,48px) clamp(24px,3vw,48px)}
+.hint{display:none;margin:0 0 16px;font-size:17px;background:var(--card);border:3px dashed var(--ol);border-radius:14px;padding:10px 14px}.edit .hint{display:block}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:clamp(24px,2.8vw,46px)}
+.st{position:relative;display:flex}
+.st:not(:last-child)::after{content:"";position:absolute;top:50%;right:calc(-1 * clamp(24px,2.8vw,46px) + 3px);width:clamp(18px,2.2vw,36px);height:clamp(18px,2.2vw,36px);transform:translateY(-50%);background:var(--ink);clip-path:polygon(0 12%,60% 50%,0 88%,24% 50%)}
+.card{flex:1;position:relative;background:var(--card);border:4px solid var(--ol);border-radius:26px;padding:clamp(14px,1.5vw,24px);display:flex;flex-direction:column;gap:10px;min-height:clamp(170px,28vh,330px);box-shadow:6px 6px 0 var(--ol);text-align:left;font:inherit;width:100%}
+.st:nth-child(odd) .card{transform:rotate(-1.2deg)}.st:nth-child(even) .card{transform:rotate(1deg)}
+.play .task .card{cursor:pointer}
+.play .task .card:hover{transform:rotate(0) scale(1.02)}
+.card.bonus{background:var(--soft);border-style:dashed}
+.card.full{background:light-dark(#dcf7e6,#1f3a2b)}
+.head{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:clamp(54px,4.6vw,82px);aspect-ratio:1;border-radius:50%;background:var(--c);color:#fff;border:4px solid var(--ol);display:grid;place-items:center;font:700 clamp(28px,3vw,50px)/1 "Fredoka",sans-serif;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.bonus .num{border-radius:0;clip-path:polygon(50% 0,63% 35%,100% 38%,71% 60%,81% 100%,50% 78%,19% 100%,29% 60%,0 38%,37% 35%);border:0;font-size:clamp(20px,2vw,32px)}
+.ico{flex:none;width:clamp(46px,4vw,70px);height:clamp(46px,4vw,70px);color:var(--c);border:0;background:none;padding:0;border-radius:12px;pointer-events:none}
+.edit .ico{pointer-events:auto;background:var(--soft);outline:3px dashed var(--c)}
+.ico svg{width:100%;height:100%}
+.kind{font:700 clamp(15px,1.2vw,20px) "Fredoka",sans-serif;color:#fff;background:var(--c);border:3px solid var(--ol);border-radius:99px;padding:2px 10px;white-space:nowrap;flex:none;margin-left:auto;transform:rotate(4deg)}
+.txt{font-size:clamp(24px,2.5vw,46px);line-height:1.15;outline:none;border-radius:10px;padding:2px 6px;margin:0 -6px;overflow-wrap:break-word;hyphens:auto;min-height:1.2em}
+.edit [contenteditable=true]{background:light-dark(#fffbe6,#1f2228);box-shadow:inset 0 0 0 3px var(--c,#f5c400)}
+.txt:empty::before{content:attr(data-ph);color:var(--muted);opacity:.7}
+.prog{display:flex;align-items:center;gap:10px;margin-top:auto}
+.track .meter{flex:1;height:16px;border:3px solid var(--ol);border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c);transition:width .4s}
+.prog b{font:700 clamp(18px,1.6vw,28px) "Fredoka",sans-serif;white-space:nowrap}
+.tap{font-size:15px;color:var(--muted)}.edit .tap,.edit .prog{display:none}
+.ctrl{display:none;gap:8px;margin-top:auto;flex-wrap:wrap}.edit .ctrl{display:flex}
+.ctrl button{min-height:46px;min-width:46px;padding:0 12px;border-radius:12px;border:3px solid var(--ol);background:var(--card);font-size:16px;font-weight:700}
+.ctrl .del{background:var(--red);color:#fff}
+.start .card{background:var(--red);color:#fff;align-items:center;justify-content:center;text-align:center}
+.start .big{font-size:clamp(34px,3.5vw,64px)}
+.big{font:700 clamp(40px,4.8vw,88px)/1 "Fredoka",sans-serif;text-shadow:3px 3px 0 var(--ol)}
+.start svg{width:clamp(50px,4.4vw,80px)}
+.finish .card{align-items:center;justify-content:center;text-align:center;gap:6px;background:light-dark(#fff,#2a2e36)}
+.play .finish .card{cursor:pointer}
+.finish svg{width:clamp(60px,5.4vw,100px)}
+.finish .big{font-size:clamp(28px,2.8vw,50px);color:var(--ink);text-shadow:none}
+.finish .txt{font-size:clamp(20px,1.9vw,34px);text-align:center}
+.finish b{font:700 clamp(17px,1.5vw,26px) "Fredoka",sans-serif;background:var(--green);color:#fff;border:3px solid var(--ol);border-radius:99px;padding:2px 14px}
+.addst{display:none}.edit .addst{display:flex}
+.first{display:flex}.first .card{background:var(--card);border:4px dashed var(--ol);box-shadow:none;align-items:center;justify-content:center;transform:none!important}
+.first button{width:100%;min-height:clamp(150px,24vh,300px);border:0;background:none;font:700 clamp(26px,2.4vw,42px) "Fredoka",sans-serif;display:grid;place-items:center;gap:6px}
+.first button span{font-size:2em;line-height:1}
+.empty{font-size:clamp(20px,1.8vw,30px);background:var(--soft);border:3px dashed var(--ol);border-radius:18px;padding:18px}
+.btn[hidden]{display:none}
+.addst .card{background:transparent;border:4px dashed var(--ol);box-shadow:none;align-items:center;justify-content:center;transform:none!important}
+.addst button{width:100%;min-height:clamp(110px,13vh,170px);border:0;background:none;font:700 clamp(24px,2.2vw,38px) "Fredoka",sans-serif;display:grid;place-items:center;gap:4px}
+.addst button span{font-size:1.8em;line-height:1}
+.kedit{display:none;margin-top:36px;background:var(--card);border:4px solid var(--ol);border-radius:22px;padding:18px;box-shadow:6px 6px 0 var(--ol);gap:12px;flex-wrap:wrap;align-items:flex-start}.edit .kedit{display:flex}
+.kedit label{flex-basis:100%;font:700 20px "Fredoka",sans-serif}
+.kedit textarea{flex:1 1 320px;min-height:140px;font-size:17px;line-height:1.4;font-family:inherit;padding:10px;border-radius:12px;border:3px solid var(--ol);background:var(--soft);color:var(--ink)}
+.kedit .btns{display:flex;flex-direction:column;gap:10px}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(20,20,20,.55);display:grid;place-items:center;padding:clamp(10px,2vw,40px);z-index:10}
+.sheet[hidden]{display:none}
+.panel{width:min(1300px,100%);max-height:100%;overflow:auto;background:var(--card);border:5px solid var(--ol);border-radius:28px;box-shadow:10px 10px 0 var(--ol);padding:clamp(16px,2vw,32px)}
+.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.ph h2{flex:1 1 300px;margin:0;font:700 clamp(26px,2.8vw,48px)/1.1 "Fredoka",sans-serif}
+.ph .num{width:clamp(56px,5vw,86px)}
+.ph .meter{flex:1 1 200px;height:20px;border:3px solid var(--ol);border-radius:99px;background:var(--soft);overflow:hidden}
+.ph .cnt{font:700 clamp(22px,2vw,34px) "Fredoka",sans-serif;white-space:nowrap}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(190px,14.5vw,260px),1fr));gap:12px}
+.kid{position:relative;min-height:clamp(64px,8vh,90px);border-radius:18px;border:4px solid var(--ol);background:var(--soft);font:700 clamp(20px,1.75vw,32px) "Fredoka",sans-serif;display:flex;align-items:center;gap:12px;padding:6px 12px;text-align:left;box-shadow:4px 4px 0 var(--ol)}
+.kid:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ol)}
+.av{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:var(--k);color:#fff;border:3px solid var(--ol);display:grid;place-items:center;font-size:.8em}
+.av svg{width:75%;display:none}
+.kid[aria-pressed=true]{background:var(--c)}
+.kid[aria-pressed=true] .av{background:#fff;color:var(--green)}
+.kid[aria-pressed=true] .av span{display:none}.kid[aria-pressed=true] .av svg{display:block}
+.close{display:flex;justify-content:flex-end;margin-top:18px}
+.close .btn{min-height:60px;font-size:22px;padding:0 30px;background:var(--ink);color:var(--card)}
+.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(190px,14vw,250px),1fr));gap:12px}
+.ovk{border:4px solid var(--ol);border-radius:18px;padding:10px 12px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.ovk.win{background:light-dark(#dcf7e6,#1f3a2b)}
+.ovk strong{font:700 clamp(20px,1.7vw,30px) "Fredoka",sans-serif;display:flex;align-items:center;gap:8px}
+.ovk strong svg{width:1.1em;flex:none}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:clamp(22px,1.8vw,30px);height:clamp(22px,1.8vw,30px);border-radius:50%;border:3px solid var(--ol);background:var(--card);display:grid;place-items:center;font:700 13px "Fredoka",sans-serif;font-style:normal}
+.dots i.on{background:var(--c);color:#fff}
+.dots i.b{border-style:dashed}
+/* fun */
+.cf{position:fixed;width:12px;height:16px;z-index:30;pointer-events:none;border-radius:3px}
+.toast{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-3deg);z-index:40;background:var(--card);border:6px solid var(--ol);border-radius:30px;box-shadow:12px 12px 0 var(--ol);padding:clamp(20px,3vw,48px) clamp(30px,5vw,80px);text-align:center;font:700 clamp(40px,6vw,110px)/1 "Fredoka",sans-serif;pointer-events:none}
+.toast small{display:block;font-size:.35em;margin-top:12px;color:var(--muted)}
+.toast svg{width:clamp(70px,8vw,140px);display:block;margin:0 auto 10px}
+.pen{position:absolute;top:-16px;right:-14px;width:54px;height:54px;border-radius:50%;border:4px solid var(--ol);background:var(--card);display:grid;place-items:center;box-shadow:3px 3px 0 var(--ol);z-index:2;padding:0}
+.pen svg{width:26px}
+.pen:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ol)}
+.form{display:grid;gap:18px}
+.form label,.lbl{font:700 clamp(18px,1.5vw,24px) "Fredoka",sans-serif;display:block;margin-bottom:8px}
+.form textarea,.form input{width:100%;font-size:clamp(22px,2vw,34px);line-height:1.25;font-family:inherit;padding:12px 14px;border-radius:16px;border:4px solid var(--ol);background:var(--soft);color:var(--ink)}
+.form textarea{min-height:110px;resize:vertical}
+.form textarea.names{font-size:18px;min-height:160px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.icons button,.seg button{min-height:56px;border-radius:14px;border:3px solid var(--ol);background:var(--soft);display:flex;align-items:center;gap:8px;padding:6px 10px;font:700 17px "Fredoka",sans-serif;color:var(--c,#1f1f1f)}
+.icons button svg{width:34px;flex:none}
+.icons button span,.seg button{color:var(--ink)}
+.icons button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--c,#fab005);box-shadow:inset 0 0 0 3px var(--card)}
+.icons button[aria-pressed=true]{color:#fff}.icons button[aria-pressed=true] span{color:#fff}
+.seg{display:flex;gap:10px;flex-wrap:wrap}.seg button{padding:6px 18px;font-size:19px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:6px}
+.row .grp{display:flex;gap:10px;flex-wrap:wrap}
+.btn.danger{background:var(--red);color:#fff}
+.btn.ok{background:var(--green);color:#fff;min-height:60px;font-size:22px;padding:0 30px}
+@media(max-width:600px){.st:not(:last-child)::after{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .card,.kid{transition:transform .15s,background .2s}
+ .st.new .card{animation:pop .35s ease-out}
+ .panel{animation:pop .25s ease-out}
+ .toast{animation:boing .5s cubic-bezier(.3,1.6,.5,1)}
+ .kid[aria-pressed=true] .av{animation:pop .3s}
+ @keyframes pop{from{transform:scale(.8);opacity:0}}
+ @keyframes boing{from{transform:translate(-50%,-50%) scale(.3) rotate(-12deg);opacity:0}}
+}
+</style>
+</head>
+<body class="play">
+<div class="bar">
+  <h1 id="title" spellcheck="false">Mon plan de travail</h1>
+  <span id="date"></span>
+  <div class="tools">
+    <button class="btn" id="resume" hidden>↺ Reprendre le dernier plan</button>
+    <button class="btn main" id="add">+ Étape</button>
+    <button class="btn" id="settings">Réglages</button>
+    <button class="btn" id="full">Plein écran</button>
+  </div>
+</div>
+<main>
+  <ol class="track" id="track"></ol>
+</main>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle"></div></div>
+<script>
+{
+const ICONS={
+ livre:['Livre','<path d="M8 14c8-3 16-3 24 2 8-5 16-5 24-2v34c-8-3-16-3-24 2-8-5-16-5-24-2z" fill="currentColor" fill-opacity=".2"/><path d="M8 14c8-3 16-3 24 2 8-5 16-5 24-2v34c-8-3-16-3-24 2-8-5-16-5-24-2zM32 16v34"/>'],
+ fiche:['Fiche','<path d="M16 6h22l10 10v42H16z" fill="currentColor" fill-opacity=".2"/><path d="M16 6h22l10 10v42H16zM38 6v10h10M23 28h18M23 36h18M23 44h12"/>'],
+ cahier:['Cahier','<rect x="14" y="6" width="36" height="52" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="14" y="6" width="36" height="52" rx="4"/><path d="M14 14h-4M14 24h-4M14 34h-4M14 44h-4M24 6v52M30 22h14M30 30h14"/>'],
+ ipad:['iPad','<rect x="12" y="6" width="40" height="52" rx="6" fill="currentColor" fill-opacity=".2"/><rect x="12" y="6" width="40" height="52" rx="6"/><path d="M18 12h28v36H18z"/><circle cx="32" cy="53" r="1.5" fill="currentColor"/>'],
+ jeu:['Jeu','<rect x="10" y="10" width="44" height="44" rx="9" fill="currentColor" fill-opacity=".2"/><rect x="10" y="10" width="44" height="44" rx="9"/><g fill="currentColor"><circle cx="22" cy="22" r="3.5"/><circle cx="42" cy="22" r="3.5"/><circle cx="32" cy="32" r="3.5"/><circle cx="22" cy="42" r="3.5"/><circle cx="42" cy="42" r="3.5"/></g>'],
+ lire:['Lecture','<path d="M10 34c6-10 14-14 22-14s16 4 22 14c-6 10-14 14-22 14s-16-4-22-14z" fill="currentColor" fill-opacity=".2"/><path d="M10 34c6-10 14-14 22-14s16 4 22 14c-6 10-14 14-22 14s-16-4-22-14z"/><circle cx="32" cy="34" r="7"/>'],
+ oral:['Oral / groupe','<path d="M8 14h30v20H22l-8 7v-7H8z" fill="currentColor" fill-opacity=".2"/><path d="M8 14h30v20H22l-8 7v-7H8zM44 24h12v18h-5v6l-7-6h-8v-4"/>'],
+ ecrire:['Écrire','<path d="M44 8l12 12-30 30-14 2 2-14z" fill="currentColor" fill-opacity=".2"/><path d="M44 8l12 12-30 30-14 2 2-14zM38 14l12 12"/>'],
+ calcul:['Calcul','<rect x="14" y="6" width="36" height="52" rx="6" fill="currentColor" fill-opacity=".2"/><rect x="14" y="6" width="36" height="52" rx="6"/><path d="M20 12h24v10H20zM22 32h4M24 30v4M38 32h4M22 46h4M38 44h4M38 48h4"/>']
+};
+const KEYS=Object.keys(ICONS);
+const PAL=['#ff6b6b','#ff9f1c','#4dabf7','#40c057','#9775fa','#f06595','#15aabf','#fab005'];
+const KIDC=['#e03131','#f76707','#1971c2','#2f9e44','#7048e8','#c2255c','#0c8599','#e8590c','#5f3dc4','#087f5b'];
+const svg=k=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k][1]}</svg>`;
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
+const FLAG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6v54" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M16 8c12-6 20 6 40 0v26c-20 6-28-6-40 0z" fill="#fff" stroke="#1f1f1f" stroke-width="3"/></svg>';
+const CUP='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v14c0 10-6 18-14 18s-14-8-14-18z" fill="#fab005" stroke="#1f1f1f" stroke-width="3"/><path d="M18 14H8c0 10 6 14 12 14M46 14h10c0 10-6 14-12 14" fill="none" stroke="#1f1f1f" stroke-width="3"/><path d="M28 40h8v8h-8zM20 48h24v8H20z" fill="#fab005" stroke="#1f1f1f" stroke-width="3"/><path d="M26 14l3 6 6 1-4 4 1 6-6-3" fill="#fff" opacity=".7"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#fab005" stroke="#1f1f1f" stroke-width="1.6"/></svg>';
+const KEY='plan-de-travail-v2',NKEY='plan-de-travail-classe';
+const uid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let prev=null,names=[];
+try{prev=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{names=JSON.parse(localStorage.getItem(NKEY))||[]}catch(e){}
+if(!prev||!Array.isArray(prev.steps)||!prev.steps.length)prev=null;
+/* chaque ouverture = plan vide ; les prénoms restent sur cet appareil */
+let S={title:'Mon plan de travail',finish:'',names:Array.isArray(names)?names:[],done:{},steps:[]};
+const save=()=>{try{localStorage.setItem(NKEY,JSON.stringify(S.names));if(S.steps.length)localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let editing=false,fresh=-1,openId=null;
+const list=id=>S.done[id]||(S.done[id]=[]);
+const colOf=i=>PAL[i%PAL.length];
+const kidCol=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return KIDC[h%KIDC.length]};
+const must=()=>S.steps.filter(s=>!s.b);
+const allDone=n=>must().length>0&&must().every(s=>list(s.id).includes(n));
+const winners=()=>S.names.filter(allDone);
+const labelOf=i=>{let n=0;for(let j=0;j<=i;j++)if(!S.steps[j].b)n++;return S.steps[i].b?'+':n};
+$('date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5L8 21H3v-5z"/><path d="M13 6l5 5"/></svg>';
+function render(){
+  $('title').textContent=S.title;
+  const tot=S.names.length;
+  const steps=S.steps.map((s,i)=>{
+    const d=list(s.id).filter(n=>S.names.includes(n)).length,p=tot?Math.round(d/tot*100):0;
+    return `<li class="st task${i===fresh?' new':''}" data-i="${i}"><div class="card${s.b?' bonus':''}${tot&&d===tot?' full':''}" style="--c:${colOf(i)}" role="button" tabindex="0" aria-label="Étape ${labelOf(i)} : ${esc(s.t)}. Cocher les enfants.">
+      <button class="pen" data-a="edit" aria-label="Modifier l'étape ${labelOf(i)}">${PEN}</button>
+      <div class="head"><span class="num">${labelOf(i)}</span><span class="ico">${svg(s.k)}</span>${s.b?'<span class="kind">Bonus</span>':''}</div>
+      <div class="txt">${s.t?esc(s.t):'<span style="opacity:.5">Touchez le crayon pour écrire</span>'}</div>
+      <div class="prog"><span class="meter"><i style="width:${p}%"></i></span><b>${d} / ${tot}</b></div>
+      </div></li>`}).join('');
+  $('track').innerHTML=
+   `<li class="st start"><div class="card">${FLAG}<span class="big">START</span></div></li>`+(steps||`<li class="st first"><div class="card"><button data-a="addfirst"><span>+</span>Ajouter la première étape</button></div></li>`)+
+   `<li class="st finish"><div class="card" role="button" tabindex="0" aria-label="Voir qui a tout fini">${CUP}<span class="big">Fini ?</span>
+      ${S.finish?`<div class="txt">${esc(S.finish)}</div>`:''}
+      <b>${winners().length} / ${tot} ont tout fini</b></div></li>`;
+  fresh=-1;
+  $('resume').hidden=!(prev&&!S.steps.length);
+}
+/* ---- edit step ---- */
+let draft=null,draftIdx=-1;
+function openEdit(i){
+  draftIdx=i;const isNew=i<0;
+  draft=isNew?{id:uid(),k:'fiche',t:'',b:false}:{...S.steps[i]};
+  const c=colOf(isNew?S.steps.length:i);
+  $('panel').style.setProperty('--c',c);
+  $('panel').innerHTML=`<div class="ph"><span class="num" style="--c:${c}">${isNew?'+':labelOf(i)}</span><h2 id="ptitle">${isNew?'Nouvelle étape':'Modifier l’étape'}</h2></div>
+   <div class="form">
+    <div><label for="etxt">Ce que les enfants doivent faire</label>
+     <textarea id="etxt" placeholder="Ex. : Livre p. 85, n° 1 à 3">${esc(draft.t)}</textarea></div>
+    <div><span class="lbl">Matériel</span><div class="icons" id="eico" style="--c:${c}">${KEYS.map(k=>`<button type="button" data-k="${k}" aria-pressed="${draft.k===k}">${svg(k)}<span>${esc(ICONS[k][0])}</span></button>`).join('')}</div></div>
+    <div><span class="lbl">Type d'étape</span><div class="seg" id="etype"><button type="button" data-b="0" aria-pressed="${!draft.b}">Obligatoire</button><button type="button" data-b="1" aria-pressed="${draft.b}">Bonus (au choix)</button></div></div>
+    <div class="row">
+     <div class="grp">${isNew?'':`<button class="btn" data-a="mv" data-d="-1">◀ Avant</button><button class="btn" data-a="mv" data-d="1">Après ▶</button><button class="btn danger" data-a="delstep">Supprimer l'étape</button>`}</div>
+     <div class="grp"><button class="btn" data-a="close">Annuler</button><button class="btn ok" data-a="savestep">${isNew?'Ajouter':'Enregistrer'}</button></div>
+    </div></div>`;
+  openId=null;showSheet();
+  const t=$('etxt');t.focus();t.setSelectionRange(t.value.length,t.value.length);
+}
+function openSettings(){
+  openId=null;draft=null;
+  $('panel').style.removeProperty('--c');
+  $('panel').innerHTML=`<div class="ph"><h2 id="ptitle">Réglages</h2></div>
+   <div class="form">
+    <div><label for="stitle">Titre</label><input id="stitle" value="${esc(S.title)}"></div>
+    <div><label for="sfin">Quand on a fini (activité libre)</label><input id="sfin" value="${esc(S.finish)}" placeholder="Ex. : Lis ton livre en silence."></div>
+    <div><label for="snames">Les enfants de la classe (un prénom par ligne)</label><textarea class="names" id="snames">${esc(S.names.join('\n'))}</textarea></div>
+    <div class="row">
+     <div class="grp"><button class="btn" data-a="clearall">Effacer toutes les coches</button><button class="btn danger" data-a="blank">Nouveau plan vide</button></div>
+     <div class="grp"><button class="btn ok" data-a="savesettings">Enregistrer</button></div>
+    </div></div>`;
+  showSheet();
+}
+/* ---- sheets ---- */
+function openStep(i){
+  const s=S.steps[i];openId=s.id;const L=list(s.id),c=colOf(i);
+  const d=L.filter(n=>S.names.includes(n)).length,tot=S.names.length;
+  $('panel').style.setProperty('--c',c);
+  $('panel').innerHTML=`<div class="ph"><span class="num" style="--c:${c}">${labelOf(i)}</span>
+    <h2 id="ptitle">${esc(s.t||'Étape')}</h2>
+    <span class="meter"><i style="width:${tot?d/tot*100:0}%;background:${c}"></i></span><span class="cnt">${d} / ${tot}</span></div>
+    ${S.names.length?'':'<p class="empty">Aucun prénom pour l\u2019instant : touchez <b>Réglages</b> en haut et écrivez les prénoms de la classe (un par ligne).</p>'}<div class="names">${S.names.map(n=>`<button class="kid" data-n="${esc(n)}" aria-pressed="${L.includes(n)}"><span class="av" style="--k:${kidCol(n)}"><span>${esc(n[0]||'?')}</span>${CHECK}</span>${esc(n)}</button>`).join('')}</div>
+    <div class="close"><button class="btn" data-a="close">Fermer</button></div>`;
+  showSheet();
+}
+function openOverview(){
+  openId=null;const w=winners();
+  $('panel').innerHTML=`<div class="ph"><h2 id="ptitle">Qui a tout fini ?</h2><span class="cnt">${w.length} / ${S.names.length}</span></div>
+    ${S.names.length?'':'<p class="empty">Ajoutez les prénoms dans <b>Réglages</b>.</p>'}<div class="ov">${S.names.map(n=>`<div class="ovk${allDone(n)?' win':''}"><strong>${allDone(n)?STAR:''}${esc(n)}</strong>
+      <div class="dots">${S.steps.map((s,i)=>`<i class="${list(s.id).includes(n)?'on':''}${s.b?' b':''}" style="--c:${colOf(i)}">${labelOf(i)}</i>`).join('')}</div></div>`).join('')}</div>
+    <div class="close"><button class="btn" data-a="close">Fermer</button></div>`;
+  showSheet();
+}
+let lastFocus=null;
+function showSheet(){lastFocus=document.activeElement;$('sheet').hidden=false;const f=$('panel').querySelector('.kid,.btn');f&&f.focus()}
+function closeSheet(){$('sheet').hidden=true;openId=null;render();lastFocus&&lastFocus.isConnected&&lastFocus.focus()}
+$('sheet').addEventListener('click',e=>{
+  if((e.target===$('sheet')&&!$('panel').querySelector('.form'))||e.target.closest('[data-a=close]'))return closeSheet();
+  const ib=e.target.closest('#eico button');if(ib&&draft){draft.k=ib.dataset.k;$('eico').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===ib));return}
+  const tb=e.target.closest('#etype button');if(tb&&draft){draft.b=tb.dataset.b==='1';$('etype').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===tb));return}
+  const ab=e.target.closest('[data-a]');
+  if(ab){const a=ab.dataset.a;
+    if(a==='savestep'){draft.t=$('etxt').value.trim();if(draftIdx<0){S.steps.push(draft);fresh=S.steps.length-1}else S.steps[draftIdx]=draft;save();return closeSheet()}
+    if(a==='delstep'){const nm=S.steps[draftIdx].t||'cette étape';if(ab.dataset.sure){delete S.done[S.steps[draftIdx].id];S.steps.splice(draftIdx,1);save();return closeSheet()}ab.dataset.sure='1';ab.textContent='Sûr ? Toucher encore';return}
+    if(a==='mv'){const j=draftIdx+(+ab.dataset.d);if(j<0||j>=S.steps.length)return;draft.t=$('etxt').value.trim();S.steps[draftIdx]=draft;[S.steps[j],S.steps[draftIdx]]=[S.steps[draftIdx],S.steps[j]];save();render();openEdit(j);return}
+    if(a==='savesettings'){S.title=$('stitle').value.trim()||'Mon plan de travail';S.finish=$('sfin').value.trim();S.names=[...new Set($('snames').value.split(/[\n,;]+/).map(s=>s.replace(/:\s*$/,'').trim()).filter(Boolean))];save();return closeSheet()}
+    if(a==='clearall'){if(!ab.dataset.sure){ab.dataset.sure='1';ab.textContent='Sûr ? Toucher encore';return}S.done={};save();return closeSheet()}
+    if(a==='blank'){if(!ab.dataset.sure){ab.dataset.sure='1';ab.textContent='Sûr ? Toucher encore';return}S={title:'Mon plan de travail',finish:'',names:S.names,done:{},steps:[]};save();closeSheet();return openEdit(-1)}
+  }
+  const b=e.target.closest('.kid');if(!b||!openId)return;
+  const n=b.dataset.n,L=list(openId),i=L.indexOf(n),was=allDone(n);
+  if(i<0){L.push(n);burst(b);if(!was&&allDone(n))cheer(n)}else L.splice(i,1);
+  save();
+  b.setAttribute('aria-pressed',i<0);
+  const tot=S.names.length,d=L.filter(x=>S.names.includes(x)).length;
+  $('panel').querySelector('.cnt').textContent=`${d} / ${tot}`;
+  $('panel').querySelector('.meter i').style.width=(tot?d/tot*100:0)+'%';
+  if(i<0&&d===tot&&tot)setTimeout(()=>bigBurst(),200);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+
+/* ---- fun ---- */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(x,y,n,spread){
+  if(calm)return;
+  for(let k=0;k<n;k++){
+    const d=document.createElement('i');d.className='cf';d.style.left=x+'px';d.style.top=y+'px';
+    d.style.background=PAL[k%PAL.length];document.body.appendChild(d);
+    const a=Math.random()*Math.PI*2,v=spread*(.4+Math.random());
+    d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+spread*.8}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove();
+  }
+}
+function burst(el){const r=el.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,22,130)}
+function bigBurst(){confetti(innerWidth/2,innerHeight*.35,90,innerWidth*.35)}
+function cheer(n){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`${CUP}Bravo ${esc(n)} !<small>Tu as fini ton plan de travail</small>`;
+  document.body.appendChild(t);bigBurst();setTimeout(()=>t.remove(),2600);
+}
+
+/* ---- track ---- */
+$('track').addEventListener('click',e=>{
+  if(e.target.closest('[data-a=addfirst]'))return openEdit(-1);
+  const pen=e.target.closest('[data-a=edit]');
+  if(pen)return openEdit(+pen.closest('.task').dataset.i);
+  if(e.target.closest('.finish .card'))return openOverview();
+  const li=e.target.closest('.task');if(li)openStep(+li.dataset.i);
+});
+$('track').addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}
+});
+$('add').addEventListener('click',()=>openEdit(-1));
+$('resume').addEventListener('click',()=>{if(!prev)return;S={...prev,names:S.names,done:prev.done||{}};S.steps.forEach(s=>{if(!s.id)s.id=uid()});prev=null;save();render()});
+$('settings').addEventListener('click',openSettings);
+$('full').addEventListener('click',async()=>{
+  try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}
+  catch(e){$('full').textContent='Touche F11'}
+});
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Quitter plein écran':'Plein écran'});
+render();
+}
+</script>
+</body>
+</html>
